@@ -75,3 +75,11 @@ Exemple : norme garde-corps sur la hauteur et la distance de chute mise en place
 - Veille tous les cinq mois, sources officielles uniquement : AFNOR, Légifrance, fascicules du CCTG, CCAG, règles professionnelles. Deux voies possibles, à choisir : tâche planifiée côté Muse qui prépare un rapport et alerte Oscar, ou GitHub Actions dans le dépôt qui ouvre une issue ou une pull request de mise à jour.
 - Règle d'import : nouvelle norme vérifiée sur la source officielle, import direct dans la base ; au moindre doute, pas d'import, alerte à Oscar qui tranche. Oscar n'intervient que sur les doutes, pas sur la veille courante.
 - Chaque mise à jour de la base est versionnée sur GitHub : on sait quelle version des normes a servi à chaque relecture, et on peut revenir en arrière.
+
+## Données sensibles et RGPD : architecture retenue
+
+- Le plus solide pour ce produit : analyse 100 % locale dans le navigateur. Le fichier importé n'est ni envoyé, ni stocké, ni journalisé ; fermer ou recharger la page efface le document de la mémoire de travail.
+- Le chiffrement pendant l'import (HTTPS/TLS) protège un transfert, mais ne suffit pas à rendre un service conforme au RGPD. Sans transfert ni stockage, il n'y a rien à intercepter ni à conserver : c'est plus protecteur qu'un import chiffré vers un serveur.
+- Avertissement à l'import si des données personnelles sont détectées (e-mails, téléphones) et invitation à retirer noms, coordonnées et signatures non nécessaires.
+- Avant tout passage serveur ou IA externe : HTTPS/TLS, chiffrement au repos, pseudonymisation des noms, adresses et coordonnées avant envoi, suppression automatique après analyse, aucune réutilisation pour entraîner un modèle sans autorisation, sous-traitants identifiés avec contrat de traitement, information des utilisateurs, durées de conservation et droits d'accès, rectification et suppression.
+- Formulation publique honnête : « Analyse locale, aucun envoi ni stockage du document. » Ne jamais annoncer un chiffrement ou une conformité qui n'est pas effectivement en place.
