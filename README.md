@@ -83,3 +83,7 @@ Exemple : norme garde-corps sur la hauteur et la distance de chute mise en place
 - Avertissement à l'import si des données personnelles sont détectées (e-mails, téléphones) et invitation à retirer noms, coordonnées et signatures non nécessaires.
 - Avant tout passage serveur ou IA externe : HTTPS/TLS, chiffrement au repos, pseudonymisation des noms, adresses et coordonnées avant envoi, suppression automatique après analyse, aucune réutilisation pour entraîner un modèle sans autorisation, sous-traitants identifiés avec contrat de traitement, information des utilisateurs, durées de conservation et droits d'accès, rectification et suppression.
 - Formulation publique honnête : « Analyse locale, aucun envoi ni stockage du document. » Ne jamais annoncer un chiffrement ou une conformité qui n'est pas effectivement en place.
+
+## Formulaire de contact : décision du 2026-12-16
+
+Oscar laisse le formulaire en maquette pour l'instant, sans raccordement d'envoi. Option préparée pour plus tard : Formward gratuit, hébergé en Suède, notification Mailjet France, suppression automatique après 30 jours ; alternative Forminit, Irlande. Fiche de comparaison conservée par Muse, aucun compte créé.
