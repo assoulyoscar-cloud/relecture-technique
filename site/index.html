@@ -17,13 +17,13 @@
   body{
     margin:0;background:#fff;color:#111;
     font-family:"Times New Roman",Times,serif;
-    font-size:19px;line-height:1.55;
+    font-size:16px;line-height:1.55;
     padding:0 20px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   main{max-width:760px;margin:0 auto;padding:56px 0 72px}
   h1{font-family:"Playfair Display","Times New Roman",Times,serif;font-size:clamp(2.4rem,7vw,3.6rem);font-weight:700;line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-transform:lowercase}
-  .intro{font-size:1.15rem;color:#333;margin:0 0 48px;max-width:34em}
-  h2{font-size:1.35rem;margin:0 0 14px;font-weight:700}
+  .intro{font-size:1rem;color:#333;margin:0 0 48px;max-width:34em}
+  h2{font-size:1.18rem;margin:0 0 14px;font-weight:700}
   h2 .num{color:#b42318}
   section{margin:0 0 44px}
   .hidden{display:none!important}
@@ -34,10 +34,10 @@
   }
   .drop.over{border-color:#b42318;background:#fdf3f2}
   .drop p{margin:4px 0}
-  .drop .formats{font-size:.95rem;color:#555}
-  .example-link{margin-top:14px;font-size:1rem}
+  .drop .formats{font-size:.85rem;color:#555}
+  .example-link{margin-top:14px;font-size:.9rem}
   button,.btn{
-    font-family:inherit;font-size:1.05rem;cursor:pointer;
+    font-family:inherit;font-size:.95rem;cursor:pointer;
     background:#111;color:#fff;border:1px solid #111;
     padding:10px 22px;min-height:44px;display:inline-block;text-decoration:none;
   }
@@ -53,10 +53,10 @@
   .recognized strong{color:#111}
 
   /* 2 bis — garde-fou : fichier non reconnu */
-  .rejected-msg{font-size:1.25rem;line-height:1.4;margin:0 0 16px;max-width:32em}
+  .rejected-msg{font-size:1.08rem;line-height:1.4;margin:0 0 16px;max-width:32em}
   .rejected-msg strong{color:#b42318}
   .rejected-note{color:#333;margin:0 0 28px;max-width:34em}
-  label.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0 0 20px;font-size:1.1rem}
+  label.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0 0 20px;font-size:.98rem}
   label.check input{width:22px;height:22px;margin-top:4px;accent-color:#b42318;flex:none}
 
   /* 3 — relecture en cours */
@@ -66,8 +66,8 @@
   .bar-label .pct{font-variant-numeric:tabular-nums;color:#b42318;font-weight:700}
 
   /* 4 — résultat : le nombre de mentions, pas tout le texte */
-  .count{margin:0 0 8px;font-size:1.3rem;line-height:1.35}
-  .count .big{font-size:3.4rem;font-weight:700;color:#b42318;line-height:1;
+  .count{margin:0 0 8px;font-size:1.12rem;line-height:1.35}
+  .count .big{font-size:2.9rem;font-weight:700;color:#b42318;line-height:1;
     display:block;margin-bottom:6px}
   .count-note{color:#333;margin:0 0 36px;max-width:34em}
   ol.points{margin:0;padding-left:1.4em}
@@ -75,23 +75,32 @@
   ol.points li.active{background:#fdf3f2}
   button.mention-title{
     background:none;border:none;color:#b42318;padding:0;min-height:0;
-    font-size:1.12rem;font-weight:700;text-align:left;text-decoration:underline;
+    font-size:1rem;font-weight:700;text-align:left;text-decoration:underline;
     text-underline-offset:3px;margin:0 0 4px;
   }
   ol.points p{margin:0 0 8px}
   ol.points .lbl{font-weight:700}
-  ol.points .ref{font-size:.98rem;color:#333}
+  ol.points .ref{font-size:.88rem;color:#333}
   ol.points .ref a{color:#b42318}
   .excerpt{
-    font-size:.95rem;color:#333;border:1px solid #ddd;background:#fff;
+    font-size:.86rem;color:#333;border:1px solid #ddd;background:#fff;
     padding:14px 16px;margin:10px 0 4px;
   }
-  .excerpt .where{font-size:.85rem;color:#666;margin:0 0 8px;font-style:italic}
+  .excerpt .where{font-size:.78rem;color:#666;margin:0 0 8px;font-style:italic}
   .excerpt p{margin:0}
   mark{background:#fdecea;color:#b42318;padding:0 2px;
     text-decoration:underline;text-decoration-color:#b42318;text-underline-offset:3px}
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
-  footer{max-width:760px;margin:0 auto;padding:0 0 40px;color:#666;font-size:.95rem;border-top:1px solid #ddd;padding-top:16px}
+  footer{max-width:760px;margin:0 auto;padding:16px 0 40px;color:#666;font-size:.84rem;border-top:1px solid #ddd}
+  footer a{color:#111}
+  .legal-nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;font-size:.92rem}
+  .legal-nav a{padding:6px 0}
+  .legal{max-width:760px;margin:0 auto 44px;border-top:1px solid #ddd;padding-top:28px}
+  .legal h2{font-family:"Playfair Display","Times New Roman",Times,serif;font-size:1.7rem;text-transform:lowercase;margin:0 0 18px}
+  .legal h3{font-size:1.02rem;margin:24px 0 6px}
+  .legal p{margin:0 0 10px;color:#222}
+  .legal a{color:#b42318}
+  .legal .close-legal{margin-top:24px}
 </style>
 </head>
 <body>
@@ -164,7 +173,127 @@
   </section>
 </main>
 
+
+<!-- Mentions légales, conditions, confidentialité, contact (adaptés de StockPredi) -->
+<section class="legal hidden" id="page-mentions" aria-label="Mentions légales">
+  <h2>mentions légales</h2>
+  <h3>Éditeur</h3>
+  <p>Oscar Assouly — entreprise en cours de formation, SIRET en cours d'immatriculation.<br>
+  94 rue de l'Ourcq, 75019 Paris.<br>
+  Contact : <a href="mailto:contact@stockpredi.fr">contact@stockpredi.fr</a></p>
+  <h3>Hébergement</h3>
+  <p>Ce site est hébergé par Vercel (<a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>).</p>
+  <h3>Objet du site</h3>
+  <p>Relecture technique est un prototype d'aide à la relecture de documents de VRD et de
+  paysage (CCTP, DPGF, descriptifs de travaux…). Les mentions relevées sont des points
+  à vérifier, appuyés par des références publiques précisées avec leur date : elles ne
+  disent pas « c'est une faute », elles demandent si c'est voulu. Elles ne remplacent ni
+  la relecture par un professionnel, ni la validation humaine avant diffusion ou signature.</p>
+  <h3>Propriété intellectuelle</h3>
+  <p>Le contenu de ce site (textes, présentation, code) est la propriété de son éditeur,
+  sauf mention contraire. Les documents que vous importez restent les vôtres : ils sont
+  lus localement, dans votre navigateur, et ne sont ni transmis ni conservés par le site.</p>
+  <h3>Limitation de responsabilité</h3>
+  <p>Malgré le soin apporté aux références citées (normes AFNOR, fascicules du CCTG,
+  CCAG, arrêtés, règles professionnelles publiques), l'éditeur ne garantit ni
+  l'exhaustivité des mentions relevées, ni l'applicabilité d'une référence à un marché
+  donné : la version applicable reste celle du marché concerné. L'utilisateur reste
+  responsable de la vérification de chaque mention et des décisions prises sur son document.</p>
+  <h3>Cookies</h3>
+  <p>Ce site ne dépose aucun cookie de suivi ou de mesure d'audience. Voir la
+  <a href="#confidentialite" data-legal="page-confidentialite">politique de confidentialité</a>
+  pour les ressources techniques chargées depuis des services tiers.</p>
+  <h3>Droit applicable</h3>
+  <p>Le présent site est soumis au droit français.</p>
+  <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
+</section>
+
+<section class="legal hidden" id="page-conditions" aria-label="Conditions d'utilisation">
+  <h2>conditions d'utilisation</h2>
+  <h3>Usage de l'outil</h3>
+  <p>L'outil relit les documents de VRD et de paysage que vous importez (Word .docx,
+  Excel .xlsx, PDF, texte .txt / .csv). Tout autre fichier — CV, portfolio, document
+  juridique… — est écarté avant l'analyse.</p>
+  <h3>Portée des mentions</h3>
+  <p>Chaque mention est émise uniquement si le contexte relevé dans le document permet
+  de l'interpréter et si une référence publique vérifiable l'appuie, précisée avec sa
+  date. Sans contexte suffisant ou sans référence, aucune mention n'est inventée.
+  L'absence de mention ne vaut donc pas relecture complète ni conformité du document.</p>
+  <h3>Validation humaine</h3>
+  <p>Les mentions sont des questions à vérifier — est-ce voulu, ou est-ce une erreur ? —
+  et non des corrections automatiques. Avant toute diffusion, réponse à un appel
+  d'offres ou signature, chaque point doit être relu et validé par un humain compétent,
+  en contrôlant la référence citée et sa version applicable au marché concerné.</p>
+  <h3>Vos documents</h3>
+  <p>Vous devez disposer des droits nécessaires sur les documents importés. Le fichier
+  est analysé localement, dans votre navigateur : rien n'est envoyé sur un serveur,
+  et l'export Word est lui aussi généré sur votre appareil.</p>
+  <h3>Disponibilité</h3>
+  <p>Il s'agit d'un prototype : l'outil peut évoluer, être interrompu ou contenir des
+  erreurs, sans engagement de disponibilité ni de résultat.</p>
+  <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
+</section>
+
+<section class="legal hidden" id="page-confidentialite" aria-label="Politique de confidentialité">
+  <h2>politique de confidentialité</h2>
+  <h3>Vos fichiers restent chez vous</h3>
+  <p>Le document importé est lu et analysé localement, dans votre navigateur. Il n'est
+  envoyé sur aucun serveur, n'est pas conservé par le site et disparaît lorsque vous
+  fermez ou rechargez la page. L'export Word est généré sur votre appareil.</p>
+  <h3>Aucun compte, aucun suivi</h3>
+  <p>Le site ne demande ni compte ni inscription, ne dépose aucun cookie de suivi ou de
+  mesure d'audience et ne collecte aucune donnée personnelle.</p>
+  <h3>Ressources techniques tierces</h3>
+  <p>Pour fonctionner, la page charge la police du titre depuis Google Fonts et les
+  lecteurs de fichiers (Word, Excel, PDF) depuis le réseau cdnjs. Ces services reçoivent
+  les informations techniques habituelles d'une requête web (adresse IP, navigateur),
+  selon leurs propres politiques. Le contenu de vos documents ne leur est jamais transmis.</p>
+  <h3>Hébergement</h3>
+  <p>Le site est hébergé par Vercel, qui peut enregistrer des journaux techniques
+  d'accès (adresse IP, page demandée) pour la sécurité et le fonctionnement du service.</p>
+  <h3>Contact</h3>
+  <p>Pour toute question sur ces points :
+  <a href="mailto:contact@stockpredi.fr">contact@stockpredi.fr</a>.</p>
+  <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
+</section>
+
+<section class="legal hidden" id="page-contact" aria-label="Contact">
+  <h2>contact</h2>
+  <p>Une question sur l'outil, une référence qui vous semble fausse ou datée, un document
+  écarté à tort ? Écrivez directement à
+  <a href="mailto:contact@stockpredi.fr?subject=Relecture%20technique">contact@stockpredi.fr</a>.
+  N'envoyez pas de document confidentiel sans en avoir convenu au préalable.</p>
+  <h3>Questions fréquentes</h3>
+  <h3>Mon fichier est-il envoyé sur un serveur ?</h3>
+  <p>Non. Il est lu et analysé localement, dans votre navigateur, et l'export Word est
+  généré sur votre appareil. Rien n'est conservé par le site.</p>
+  <h3>Quels documents sont relus ?</h3>
+  <p>Les documents techniques de VRD et de paysage — CCTP, DPGF, BPU, descriptifs de
+  travaux — aux formats Word .docx, Excel .xlsx, PDF et texte .txt / .csv. Un CV, un
+  portfolio ou un document juridique est écarté avant l'analyse.</p>
+  <h3>Une mention relevée est-elle forcément une erreur ?</h3>
+  <p>Non. Chaque mention donne le contexte relevé, la référence publique qui l'appuie
+  avec sa date, et pose la question : est-ce voulu, ou est-ce une erreur ? La décision
+  et la validation restent humaines.</p>
+  <h3>Quelle version d'une norme s'applique ?</h3>
+  <p>Celle du marché concerné. Les références citées sont vérifiées à la date indiquée
+  en bas de page, mais c'est le marché — et ses pièces contractuelles — qui fixe les
+  versions applicables.</p>
+  <h3>Dans quel délai répond-on ?</h3>
+  <p>Aucun délai de réponse ou de support n'est annoncé : il s'agit d'un prototype,
+  suivi par une seule personne.</p>
+  <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
+</section>
+
 <footer>
+  <nav class="legal-nav" aria-label="Informations légales et contact">
+    <span>© 2026 Oscar Assouly</span>
+    <a href="mailto:contact@stockpredi.fr">contact@stockpredi.fr</a>
+    <a href="#mentions-legales" data-legal="page-mentions">Mentions légales</a>
+    <a href="#conditions" data-legal="page-conditions">Conditions d'utilisation</a>
+    <a href="#confidentialite" data-legal="page-confidentialite">Politique de confidentialité</a>
+    <a href="#contact" data-legal="page-contact">Contact</a>
+  </nav>
   Prototype : chaque mention est mise en contexte et appuyée par une référence publique
   vérifiable, précisée avec sa date — norme AFNOR (par exemple NF DTU 51.4, décembre
   2018), fascicule du CCTG (liste annexée à l'arrêté du 7 octobre 2021), CCAG-Travaux
@@ -754,6 +883,24 @@ $("btn-export").addEventListener("click", function(){
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
 });
+
+/* ---------- Pages légales et contact : une à la fois, retour à l'outil ---------- */
+(function(){
+  var pages = ["page-mentions","page-conditions","page-confidentialite","page-contact"];
+  function openLegal(id){
+    pages.forEach(function(p){ $(p).classList.toggle("hidden", p !== id); });
+    if(id) $(id).scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  document.querySelectorAll("[data-legal]").forEach(function(a){
+    a.addEventListener("click", function(e){ e.preventDefault(); openLegal(a.dataset.legal); });
+  });
+  document.querySelectorAll("[data-close-legal]").forEach(function(b){
+    b.addEventListener("click", function(){
+      openLegal(null);
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+})();
 </script>
 </body>
 </html>
