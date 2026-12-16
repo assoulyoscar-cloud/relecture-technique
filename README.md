@@ -54,3 +54,10 @@ Règles d'import :
 - En cas de doute sur la réalité, la date d'application ou le périmètre de la norme : alerte à l'humain, aucun import tant que le doute n'est pas levé. On n'importe jamais en cas de doute.
 
 Exemple : norme garde-corps sur la hauteur et la distance de chute mise en place en 2025 ; des dossiers déposés en 2024, conformes à l'époque, ne le sont plus en 2026. La veille doit faire remonter ce type de changement pour que les documents relus soient jugés avec la norme en vigueur à la date de relecture, en signalant l'écart comme « à vérifier ».
+
+## Annotations sourcées, jamais inventées
+
+- Une mention à relire n'est émise que si elle existe vraiment ; on n'invente ni mention, ni norme, ni référence qui y ressemble.
+- Chaque annotation est appuyée par un élément public vérifiable : norme AFNOR, CCAG, fascicule, texte officiel, avec référence précise et dates, par exemple « selon la norme NF …, appliquée depuis juillet 2023, l'épaisseur ne doit pas dépasser … ». Pas d'appui tiré d'un autre CCTP.
+- Sans source vérifiable, l'annotation le dit et reste une simple question de contexte, sans référence fabriquée.
+- Toujours mise en contexte : 60 cm de terre, c'est trop peu pour un arbre, largement suffisant pour des vivaces. L'annotation tient compte de ce qui est planté ou construit à cet endroit avant de signaler un écart.
