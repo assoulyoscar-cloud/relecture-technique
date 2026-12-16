@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Relecture technique</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:#fff;color:#111;
+    font-family:"Times New Roman",Times,serif;
+    font-size:19px;line-height:1.55;
+    padding:0 20px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:760px;margin:0 auto;padding:56px 0 72px}
+  h1{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:700;line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+  .intro{font-size:1.15rem;color:#333;margin:0 0 48px;max-width:34em}
+  h2{font-size:1.35rem;margin:0 0 14px;font-weight:700}
+  h2 .num{color:#b42318}
+  section{margin:0 0 44px}
+  .hidden{display:none!important}
+
+  /* 1 — import */
+  .drop{
+    border:1.5px dashed #999;padding:34px 20px;text-align:center;cursor:pointer;background:#fff;
+  }
+  .drop.over{border-color:#b42318;background:#fdf3f2}
+  .drop p{margin:4px 0}
+  .drop .formats{font-size:.95rem;color:#555}
+  .example-link{margin-top:14px;font-size:1rem}
+  button,.btn{
+    font-family:inherit;font-size:1.05rem;cursor:pointer;
+    background:#111;color:#fff;border:1px solid #111;
+    padding:10px 22px;min-height:44px;display:inline-block;text-decoration:none;
+  }
+  button:disabled{background:#fff;color:#999;border-color:#ccc;cursor:not-allowed}
+  button.ghost{background:#fff;color:#111}
+  :focus-visible{outline:2px solid #b42318;outline-offset:2px}
+  #status{color:#b42318;min-height:1.4em;margin:12px 0 0}
+  #status.ok{color:#333}
+
+  /* 2 — confirmation */
+  .filename{font-style:italic;margin:0 0 16px;word-break:break-all}
+  .recognized{color:#333;margin:0 0 20px}
+  .recognized strong{color:#111}
+
+  /* 2 bis — garde-fou : fichier non reconnu */
+  .rejected-msg{font-size:1.25rem;line-height:1.4;margin:0 0 16px;max-width:32em}
+  .rejected-msg strong{color:#b42318}
+  .rejected-note{color:#333;margin:0 0 28px;max-width:34em}
+  label.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0 0 20px;font-size:1.1rem}
+  label.check input{width:22px;height:22px;margin-top:4px;accent-color:#b42318;flex:none}
+
+  /* 3 — relecture en cours */
+  .bar{height:10px;border:1px solid #111;background:#fff;margin:18px 0 12px}
+  .bar-fill{height:100%;width:0;background:#b42318;transition:width .15s linear}
+  .bar-label{display:flex;justify-content:space-between;gap:16px;color:#333}
+  .bar-label .pct{font-variant-numeric:tabular-nums;color:#b42318;font-weight:700}
+
+  /* 4 — résultat : le nombre de mentions, pas tout le texte */
+  .count{margin:0 0 8px;font-size:1.3rem;line-height:1.35}
+  .count .big{font-size:3.4rem;font-weight:700;color:#b42318;line-height:1;
+    display:block;margin-bottom:6px}
+  .count-note{color:#333;margin:0 0 36px;max-width:34em}
+  ol.points{margin:0;padding-left:1.4em}
+  ol.points li{margin-bottom:22px}
+  ol.points li.active{background:#fdf3f2}
+  button.mention-title{
+    background:none;border:none;color:#b42318;padding:0;min-height:0;
+    font-size:1.12rem;font-weight:700;text-align:left;text-decoration:underline;
+    text-underline-offset:3px;margin:0 0 4px;
+  }
+  ol.points p{margin:0 0 8px}
+  ol.points .lbl{font-weight:700}
+  ol.points .ref{font-size:.98rem;color:#333}
+  ol.points .ref a{color:#b42318}
+  .excerpt{
+    font-size:.95rem;color:#333;border:1px solid #ddd;background:#fff;
+    padding:14px 16px;margin:10px 0 4px;
+  }
+  .excerpt .where{font-size:.85rem;color:#666;margin:0 0 8px;font-style:italic}
+  .excerpt p{margin:0}
+  mark{background:#fdecea;color:#b42318;padding:0 2px;
+    text-decoration:underline;text-decoration-color:#b42318;text-underline-offset:3px}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+  footer{max-width:760px;margin:0 auto;padding:0 0 40px;color:#666;font-size:.95rem;border-top:1px solid #ddd;padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Relecture technique</h1>
+  <p class="intro">Importez un document de VRD ou de paysage. Chaque mention à relire est
+  mise en contexte et appuyée par une référence publique vérifiable — norme AFNOR,
+  fascicule du CCTG, CCAG, arrêté — précisée avec sa date. Sans contexte suffisant ou
+  sans référence, aucune mention n'est inventée. Tout autre fichier est écarté avant
+  l'analyse.</p>
+
+  <!-- Étape 1 -->
+  <section id="step-import">
+    <h2><span class="num">1.</span> Importer le fichier</h2>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Importer un fichier">
+      <p><strong>Glissez votre fichier ici, ou cliquez pour le choisir</strong></p>
+      <p class="formats">Word .docx &nbsp;·&nbsp; Excel .xlsx &nbsp;·&nbsp; PDF &nbsp;·&nbsp; texte .txt / .csv</p>
+    </div>
+    <input id="file-input" type="file" accept=".docx,.xlsx,.xls,.pdf,.txt,.md,.csv" hidden>
+    <p class="example-link">Pas de fichier sous la main&nbsp;?
+      <a href="#" id="btn-example">Essayer avec l'exemple aux 6 erreurs</a>.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Étape 2 -->
+  <section id="step-confirm" class="hidden">
+    <h2><span class="num">2.</span> Lancer la relecture</h2>
+    <p class="filename" id="confirm-name"></p>
+    <p class="recognized" id="confirm-recognized"></p>
+    <label class="check" for="check-yes">
+      <input type="checkbox" id="check-yes">
+      <span>Oui, lancer la relecture technique de ce document.</span>
+    </label>
+    <button id="btn-run" type="button" disabled>Relire le document</button>
+  </section>
+
+  <!-- Garde-fou : fichier écarté avant toute analyse -->
+  <section id="step-rejected" class="hidden">
+    <h2><span class="num">2.</span> Fichier non reconnu</h2>
+    <p class="filename" id="rejected-name"></p>
+    <p class="rejected-msg"><strong>Je n'ai pas l'air de reconnaître un fichier traitant
+    de VRD ou de paysage.</strong> Merci de revérifier s'il s'agit du bon fichier.</p>
+    <p class="rejected-note" id="rejected-note"></p>
+    <button id="btn-rejected-restart" type="button">Importer un autre fichier</button>
+  </section>
+
+  <!-- Étape 3 : chargement pendant la relecture -->
+  <section id="step-loading" class="hidden">
+    <h2><span class="num">3.</span> Relecture en cours</h2>
+    <p class="filename" id="loading-name"></p>
+    <div class="bar" role="progressbar" aria-label="Avancement de la relecture"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
+      <div class="bar-fill" id="bar-fill"></div>
+    </div>
+    <p class="bar-label"><span id="bar-step">Lecture du document…</span>
+      <span class="pct" id="bar-pct">0&nbsp;%</span></p>
+  </section>
+
+  <!-- Étape 4 : résultat -->
+  <section id="step-result" class="hidden">
+    <h2><span class="num">3.</span> Résultat de la relecture</h2>
+    <p class="count" id="count"></p>
+    <p class="count-note" id="count-note"></p>
+    <h2>Mentions à relire</h2>
+    <ol class="points" id="points"></ol>
+    <div class="actions">
+      <button id="btn-export" type="button">Exporter en Word modifiable</button>
+      <button id="btn-restart" type="button" class="ghost">Importer un autre fichier</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Prototype : chaque mention est mise en contexte et appuyée par une référence publique
+  vérifiable, précisée avec sa date — norme AFNOR (par exemple NF DTU 51.4, décembre
+  2018), fascicule du CCTG (liste annexée à l'arrêté du 7 octobre 2021), CCAG-Travaux
+  2021 (arrêté du 30 mars 2021), arrêté ou règle professionnelle publique du paysage.
+  Jamais d'autre CCTP, jamais de seuil inventé : si le contexte du document ou la
+  référence manque, aucune mention n'est émise. Les épaisseurs de sol, par exemple,
+  ne sont interprétées que selon la strate végétale relevée — 60 cm peut être trop peu
+  pour un arbre et largement assez pour des vivaces. Elle ne dit pas «&nbsp;c'est une
+  faute&nbsp;» : elle demande si c'est voulu. Références vérifiées le 16 décembre 2026 ;
+  la version applicable reste celle du marché concerné. Un garde-fou écarte avant
+  analyse les fichiers qui ne traitent ni de VRD ni de paysage (CV, portfolio, document
+  juridique…). Le document reste dans votre navigateur, rien n'est envoyé sur un serveur.
+</footer>
+
+<script>
+"use strict";
+var docText = "", docName = "", points = [];
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function setStatus(msg, ok){ var s=$("status"); s.textContent=msg||""; s.className=ok?"ok":""; }
+function show(id){ ["step-import","step-confirm","step-rejected","step-loading","step-result"]
+  .forEach(function(s){ $(s).classList.toggle("hidden", s!==id); }); }
+
+/* ---------- Exemple fictif ---------- */
+var EXAMPLE_TEXT = [
+"Exemple fictif — aucun chantier réel. CCTP et extrait DPGF, phase DCE.",
+"Article 3 — Plantations. 3.1 Fourniture et plantation de 24 arbres tiges 14/16, mise en place directe dans le sol en place, sans fosse ni apport, tuteurage bipode compris.",
+"3.2 Les travaux de plantation seront réalisés conformément à la norme NF X 00-000 (référence fictive de démonstration) et aux règles de l'art.",
+"Article 5 — Platelage bois. 5.1 Platelage en lames de pin traité classe 4 sur lambourdes 45 × 70 mm. Les lambourdes seront simplement posées sur les plots, sans vis ni fixation, les lames étant maintenues par leur propre poids.",
+"Article 7 — Arrosage. 7.1 Réseau d'arrosage automatique goutte-à-goutte sur l'ensemble des massifs, programmateur et électrovannes compris.",
+"Extrait DPGF. 3.1 Plantation arbre tige 14/16 — u — 24 — 185,00 €. 5.1 Platelage bois sur lambourdes — m² — 86 — 142,00 €.",
+"4.2 Bordure béton P1 posée sur semelle — m² — 120 — 38,50 €.",
+"Terrassement complémentaire et évacuation — m³ — 45 — prix non renseigné."
+].join("\n\n");
+
+/* ---------- Garde-fou : ne relire que du VRD ou du paysage ----------
+   Avant toute analyse, on lit les mots du document. Il faut plusieurs termes
+   métier pour être reconnu, et les signes d'un document technique (articles,
+   quantités, prix, prescriptions) ; un CV, un document juridique ou un
+   portfolio de références est écarté même s'il parle de VRD ou de paysage.
+   En cas de doute,
+   on bloque et on demande de revérifier le fichier, on n'analyse pas. */
+function normalizeText(s){
+  return String(s).toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'").replace(/²/g, "2").replace(/³/g, "3")
+    .replace(/œ/g, "oe").replace(/æ/g, "ae");
+}
+function termFound(t, term){
+  var pat = term.split(" ").map(function(w){
+    return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:s|x)?";
+  }).join("[\\s-]+");
+  return new RegExp("(^|[^a-z0-9])" + pat + "([^a-z0-9]|$)").test(t);
+}
+/* [terme cherché (sans accents), poids, libellé affiché] */
+var DOMAIN_TERMS = [
+  ["cctp",3,"CCTP"],["dpgf",3,"DPGF"],["bpu",3,"BPU"],["dqe",3,"DQE"],["vrd",3,"VRD"],
+  ["terre vegetale",3,"terre végétale"],["fosse de plantation",3,"fosse de plantation"],
+  ["eaux pluviales",3,"eaux pluviales"],["espace vert",3,"espaces verts"],
+  ["mobilier urbain",3,"mobilier urbain"],["beton desactive",3,"béton désactivé"],
+  ["grave non traitee",3,"grave non traitée"],["metre lineaire",3,"mètre linéaire"],
+  ["voirie et reseau",3,"voirie et réseaux"],["fourniture et pose",3,"fourniture et pose"],
+  ["prix unitaire",3,"prix unitaire"],
+  ["voirie",2,"voirie"],["terrassement",2,"terrassement"],["deblai",2,"déblais"],
+  ["remblai",2,"remblais"],["bordure",2,"bordures"],["caniveau",2,"caniveaux"],
+  ["assainissement",2,"assainissement"],["plantation",2,"plantations"],
+  ["engazonnement",2,"engazonnement"],["platelage",2,"platelage"],
+  ["lambourde",2,"lambourdes"],["enrobe",2,"enrobé"],["chaussee",2,"chaussée"],
+  ["trottoir",2,"trottoirs"],["arrosage",2,"arrosage"],["paillage",2,"paillage"],
+  ["geotextile",2,"géotextile"],["dallage",2,"dallage"],["pavage",2,"pavage"],
+  ["elagage",2,"élagage"],["garde corps",2,"garde-corps"],["paysage",2,"paysage"],
+  ["paysager",2,"paysager"],["tuteurage",2,"tuteurage"],["aire de jeux",2,"aire de jeux"],
+  ["arbre",1,"arbres"],["arbuste",1,"arbustes"],["massif",1,"massifs"],
+  ["pelouse",1,"pelouse"],["cloture",1,"clôtures"],["portail",1,"portails"],
+  ["beton",1,"béton"],["fondation",1,"fondations"],["tranchee",1,"tranchées"],
+  ["regard",1,"regards"],["reseau",1,"réseaux"],["couche",1,"couches"],
+  ["epaisseur",1,"épaisseurs"],["chantier",1,"chantier"],["travaux",1,"travaux"],
+  ["ouvrage",1,"ouvrages"],["quantite",1,"quantités"],
+  ["maitre d'ouvrage",1,"maître d'ouvrage"],["maitre d'oeuvre",1,"maître d'œuvre"]
+];
+var CV_TERMS = [
+  ["curriculum vitae",4],["experience professionnelle",3],["parcours professionnel",3],
+  ["lettre de motivation",3],["candidature",2],["competence",2],["centre d'interet",2],
+  ["diplome",2],["formation",1],["langue",1],["permis b",1],["loisir",1],
+  ["stage",1],["alternance",1],["disponibilite",1]
+];
+var LEGAL_TERMS = [
+  ["avocat",3],["juridiction",3],["assignation",3],["plaidoirie",3],["code civil",3],
+  ["mise en demeure",3],["commissaire de justice",3],["huissier",3],["defendeur",3],
+  ["partie demanderesse",3],["jurisprudence",3],["cour d'appel",3],
+  ["acte authentique",3],["tribunal",2],["jugement",2],["requete",2],["notaire",2],
+  ["succession",2],["divorce",2],["article du code",2],["litige",1],["conclusion",1]
+];
+function scoreTerms(t, terms){
+  var score = 0, found = [];
+  terms.forEach(function(term){
+    if(termFound(t, term[0])){ score += term[1]; found.push(term); }
+  });
+  return {score:score, found:found};
+}
+/* Portfolio, références, présentation d'outils (IA ou non) : ces documents
+   parlent du métier sans être des documents techniques à relire. */
+var PRESENTATION_TERMS = [
+  ["portfolio",4],["mes references",3],["mes projets",3],["mes realisations",3],
+  ["references ia",3],["intelligence artificielle",3],["prompt engineering",3],
+  ["agent ia",3],["automatisation",2],["prototype",2],["demonstration",2],
+  ["capture d'ecran",2],["competence",2],["certification",2],["github",2],
+  ["linkedin",2],["saas",2],["chatgpt",2],["application web",2],
+  ["outil developpe",2],["projet realise",2],["realisations",2],
+  ["references",1],["parcours",1]
+];
+/* Signes d'un vrai document technique : clauses, prescriptions, prix.
+   Citer « CCTP » ne suffit pas (un portfolio le cite aussi) : il faut la
+   structure qui va avec — articles numérotés, quantités, prix. */
+var TECH_DOC_TERMS = [
+  ["cahier des clauses",3],["bordereau des prix",3],["devis quantitatif",3],
+  ["detail estimatif",3],["descriptif des travaux",3],["prescriptions techniques",3],
+  ["notice technique",2],["notice descriptive",2],["cahier des charges",2],
+  ["fourniture et pose",2],["prix unitaire",2],["mise en oeuvre",2],
+  ["l'entreprise devra",2],["titulaire du marche",2],
+  ["conformement a la norme",2],["regles de l'art",1],["entrepreneur",1]
+];
+function structureScore(t){
+  var s = scoreTerms(t, TECH_DOC_TERMS).score;
+  if(/\b(cctp|dpgf|bpu|dqe)\b/.test(t)) s += 1;
+  var articles = (t.match(/\barticle\s+\d+/g) || []).length;
+  s += Math.min(articles, 3);
+  var qty = (t.match(/\d+(?:[.,]\d+)?\s*(ml|m2|m3|u|unite|ensemble|forfait|kg|tonne)\b/g) || []).length;
+  s += qty >= 3 ? 3 : qty >= 1 ? 1 : 0;
+  var prices = (t.match(/€/g) || []).length;
+  s += prices >= 2 ? 2 : prices === 1 ? 1 : 0;
+  return s;
+}
+function detectDomain(text){
+  var t = " " + normalizeText(text).replace(/\s+/g, " ") + " ";
+  var domain = scoreTerms(t, DOMAIN_TERMS);
+  var specific = 0;
+  domain.found.forEach(function(term){ if(term[1] >= 2) specific += term[1]; });
+  var cv = scoreTerms(t, CV_TERMS).score;
+  var legal = scoreTerms(t, LEGAL_TERMS).score;
+  var presentation = scoreTerms(t, PRESENTATION_TERMS).score;
+  var structure = structureScore(t);
+  var labels = domain.found.slice()
+    .sort(function(a,b){ return b[1] - a[1]; })
+    .slice(0, 6).map(function(term){ return term[2]; });
+  if(cv >= 5) return {ok:false, kind:"cv", terms:labels};
+  if(legal >= 5) return {ok:false, kind:"legal", terms:labels};
+  /* Portfolio / présentation : écarté même s'il parle de paysage ou de VRD,
+     sauf structure technique très forte (vrai document qui cite l'IA). */
+  if(presentation >= 4 && structure < 7)
+    return {ok:false, kind:"portfolio", terms:labels};
+  var accepted = domain.found.length >= 2 && (
+    /* Document technique : vocabulaire métier + structure (articles,
+       quantités, prix, prescriptions). */
+    (specific >= 4 && structure >= 3) ||
+    /* Texte technique dense, sans présentation : vocabulaire très présent. */
+    (specific >= 16 && presentation <= 1) ||
+    /* Court extrait chiffré (quantité, unité, prix). */
+    (text.trim().length < 600 && specific >= 2 && structure >= 2 && presentation === 0)
+  );
+  if(accepted) return {ok:true, kind:null, terms:labels};
+  if(text.trim().length < 40) return {ok:false, kind:"short", terms:labels};
+  if(cv >= 3) return {ok:false, kind:"cv", terms:labels};
+  if(legal >= 3) return {ok:false, kind:"legal", terms:labels};
+  if(presentation >= 3) return {ok:false, kind:"portfolio", terms:labels};
+  /* Des mots du métier, mais pas de document technique derrière. */
+  if(domain.found.length >= 2) return {ok:false, kind:"weak", terms:labels};
+  return {ok:false, kind:"unknown", terms:labels};
+}
+
+/* ---------- Règles de relecture : aucune mention sans contexte ni référence ----------
+   Principe : une mention n'est émise que si (1) le contexte relevé dans le
+   document permet de l'interpréter et (2) une référence publique vérifiable
+   l'appuie — norme AFNOR, fascicule du CCTG, CCAG, arrêté, règle
+   professionnelle publique. Jamais d'autre CCTP, jamais de seuil inventé.
+   Si le contexte ou la référence manque, on ne dit rien plutôt que d'inventer.
+   Références vérifiées le 16 décembre 2026 ; la version applicable reste
+   celle du marché concerné (le CCTG et le CCAG ne s'appliquent qu'aux
+   marchés qui s'y réfèrent). */
+var REF_UNEP_SOL = {
+  label: "Règles professionnelles du paysage P.C.1-R0, « Travaux des sols, supports de paysage » (UNEP / AITF / FFP / HORTIS, décembre 2012)",
+  detail: "règle professionnelle publique et téléchargeable, pas une norme AFNOR homologuée",
+  url: "https://www.lesentreprisesdupaysage.fr/bonnes-pratiques-du-secteur-les-regles-professionnelles/les-regles-parues/travaux-des-sols-supports-de-paysage-caracterisation-amelioration-valorisation-et-reconstitution/"
+};
+var REF_CCTG = {
+  label: "CCTG travaux de génie civil, liste des fascicules annexée à l'arrêté du 7 octobre 2021 (Journal officiel du 15 octobre 2021)",
+  detail: "le CCTG ne s'applique qu'aux marchés qui s'y réfèrent ; fascicules consultables au Bulletin officiel du ministère chargé du développement durable",
+  url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044206042"
+};
+var REF_DTU_PLATELAGE = {
+  label: "NF DTU 51.4, « Platelages extérieurs en bois », édition de décembre 2018 (homologuée par l'AFNOR en novembre 2018, remplace l'édition de décembre 2010)",
+  detail: "partie 1-1 : cahier des clauses techniques types ; diffusé par le CSTB et l'AFNOR",
+  url: "https://boutique.cstb.fr/Detail/Documents-Techniques-Unifies/DTU-NF-DTU/51-Parquets/NF-DTU-51-4-Platelages-exterieurs-en-bois"
+};
+var REF_EAU = {
+  label: "Arrêté du 10 septembre 2021 relatif à la protection des réseaux d'eau destinée à la consommation humaine contre les pollutions par retours d'eau, article 6 (en vigueur depuis le 1er janvier 2023), et NF EN 1717, mars 2001 (AFNOR)",
+  detail: "protection à chaque piquage vers un usage autre qu'alimentaire ou sanitaire, dispositif au plus près du piquage, à moins de 3 m",
+  url: "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000044062853/2024-07-25"
+};
+var REF_CCAG = {
+  label: "CCAG des marchés publics de travaux, approuvé par l'arrêté du 30 mars 2021, en vigueur depuis le 1er avril 2021",
+  detail: "ne s'applique qu'aux marchés publics qui s'y réfèrent expressément",
+  url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000043310421"
+};
+
+function analyse(text){
+  var t = " " + text.toLowerCase().replace(/\s+/g," ") + " ";
+  var out = [];
+  function has(re){ return re.test(t); }
+  function add(title, context, question, ref, needle){
+    out.push({title:title, context:context, body:question, ref:ref, needle:needle||null});
+  }
+
+  /* Plantation d'arbres : la fosse n'est pas toujours exigée, tout dépend du
+     sol encaissant — c'est sa caractérisation qui doit figurer. */
+  var solCaraterise = has(/analyse de sol|caractérisation du sol|caracterisation du sol|sol encaissant|étude de sol|etude de sol|profil pédologique|profil pedologique|sondage/);
+  if(has(/arbre/) && has(/plantation|planté|plante/) &&
+     (has(/sans fosse|sans apport|mise en place directe|directement dans le sol en place/) ||
+      !has(/fosse de plantation|terre végétale|terre vegetale|substrat|amendement/)) &&
+     !solCaraterise)
+    add("Arbres plantés sans fosse ni caractérisation du sol",
+      "Le document prévoit la plantation d'arbres sans fosse ni apport décrits, et sans caractérisation du sol en place.",
+      "Selon la règle P.C.1-R0, § 3.4.2.7.1, ce sont les caractéristiques du sol encaissant qui déterminent si une fosse est utile : en sol favorable, une jeune tige 14/16 en parc peut s'en passer, la fosse travaillée fait alors environ 2 à 4 m³ ; en sol défavorable (bordure de rue très urbanisée, par exemple), la fosse reconstituée fait 10 à 20 m³. Le § 3.4.1.1 donne en outre 80 à 120 cm d'épaisseur totale de sol pour la strate arborée. Le sol en place a-t-il été caractérisé et jugé favorable, ou la fosse a-t-elle été oubliée ?",
+      REF_UNEP_SOL, "plantation");
+
+  /* Platelage bois sans fixation */
+  if(has(/platelage|lambourde|terrasse bois/) && has(/sans vis|sans fixation|non fix|simplement pos|maintenues par leur propre poids/))
+    add("Platelage bois décrit sans aucune fixation",
+      "Le document décrit un platelage sur lambourdes posé sans vis ni fixation, les lames maintenues par leur propre poids.",
+      "Le NF DTU 51.4 (décembre 2018), partie 1-1, définit les conditions de mise en œuvre des platelages extérieurs en bois, fixation des lames comprise. Une pose sans aucune fixation s'en écarte : est-ce une dérogation voulue et justifiée, ou un oubli ? Si le marché ne se réfère pas à ce DTU, quel référentiel de fixation s'applique ?",
+      REF_DTU_PLATELAGE, "lambourdes seront simplement posées");
+  else if(has(/platelage|lambourde/) && !has(/vis|fixation|clips|boulon|dtu 51/))
+    add("Fixation du platelage non précisée",
+      "Un platelage bois est décrit sans mode de fixation des lames ni des lambourdes.",
+      "Le NF DTU 51.4 (décembre 2018), partie 1-1, définit les conditions de mise en œuvre des platelages extérieurs en bois, fixation comprise. Le mode de fixation est-il décrit ailleurs, ou faut-il le préciser en se référant à ce DTU ?",
+      REF_DTU_PLATELAGE, "platelage");
+
+  /* Arrosage : tout dépend de la source d'eau */
+  if(has(/arrosage|goutte-à-goutte|goutte a goutte/) &&
+     !has(/raccordement|disconnecteur|compteur|point de livraison|eau potable|eau de pluie|récupération d.eau|recuperation d.eau|forage|puits|protection anti-retour|clapet anti-pollution/))
+    add("Arrosage sans source d'eau ni protection précisées",
+      "Un réseau d'arrosage est décrit sans dire d'où vient l'eau, ni comment il se raccorde.",
+      "Si l'alimentation vient du réseau d'eau destinée à la consommation humaine, l'arrêté du 10 septembre 2021, article 6 (en vigueur depuis le 1er janvier 2023), exige un dispositif de protection contre les retours d'eau à chaque piquage vers un usage autre qu'alimentaire ou sanitaire, installé à moins de 3 m du piquage ; la NF EN 1717 (mars 2001) classe les fluides et les ensembles de protection correspondants. Si l'eau vient d'une récupération d'eau de pluie ou d'un forage, ce n'est pas le même régime. Quelle est la source, et la protection est-elle à la charge d'un autre lot ?",
+      REF_EAU, "arrosage");
+
+  /* Épaisseurs de sol : interprétées uniquement selon la strate végétale
+     relevée dans le même passage. Sans strate identifiable, aucune mention :
+     60 cm peut être trop peu pour un arbre et largement assez pour des vivaces. */
+  var STRATES = [
+    {key:"arborée", re:/arbre|tige \d|alignement|strate arborée|strate arboree/, min:80, max:120,
+     label:"strate arborée (arbres)", ref:"80 à 120 cm d'épaisseur totale"},
+    {key:"arbustive", re:/arbuste|haie|strate arbustive/, min:40, max:60,
+     label:"strate arbustive (arbustes)", ref:"40 à 60 cm d'épaisseur totale, dont 20 à 30 cm de terre végétale au-dessus"},
+    {key:"herbacée", re:/vivace|annuelle|bisannuelle|couvre-sol|couvre sol|gazon|pelouse|strate herbacée|strate herbacee|herbacée|herbacee/, min:20, max:30,
+     label:"strate herbacée (vivaces, annuelles, gazon)", ref:"20 à 30 cm d'épaisseur totale en une seule couche"}
+  ];
+  var seenEp = {};
+  text.split(/\n{1,}/).forEach(function(para){
+    var p = para.toLowerCase();
+    if(!/terre|sol fertile|strate|vivace|arbuste|arbre|plantation|massif|gazon|pelouse|herbac/.test(p)) return;
+    var strate = null;
+    STRATES.forEach(function(s){ if(!strate && s.re.test(p)) strate = s; });
+    if(!strate) return; /* pas de contexte végétal : on ne signale rien */
+    var re = /(?:épaisseur|epaisseur|profondeur|couche)[^.;]{0,70}?(\d+(?:[.,]\d+)?)\s*(cm|m)\b/g, m;
+    while((m = re.exec(p)) !== null){
+      var val = parseFloat(m[1].replace(",","."));
+      var cm = m[2] === "m" ? val * 100 : val;
+      if(cm < 5 || cm > 300) continue;
+      var dedupe = strate.key + ":" + cm;
+      if(seenEp[dedupe]) continue; seenEp[dedupe] = 1;
+      var shown = m[1] + " " + m[2];
+      var needle = m[0].trim();
+      var surfaceOnly = /terre végétale|terre vegetale/.test(m[0]) && !/totale|total/.test(m[0]) &&
+        strate.key !== "herbacée";
+      if(surfaceOnly && (cm < 20 || cm > 30)){
+        add("Couche de terre végétale de " + shown + " pour la " + strate.label,
+          "Le passage associe " + shown + " de terre végétale à la " + strate.label + ".",
+          "Selon la règle P.C.1-R0, § 3.4.1.1, la couche superficielle de qualité terre végétale fait 20 à 30 cm, au-dessus de la terre support, pour la strate arbustive comme pour la strate arborée. S'agit-il bien de la seule couche de surface, ou de l'épaisseur totale du sol ? Dans le second cas, la référence est de " + strate.ref + ".",
+          REF_UNEP_SOL, needle);
+      } else if(!surfaceOnly && cm < strate.min){
+        add("Épaisseur de sol de " + shown + " pour la " + strate.label + " : en dessous de la référence",
+          "Le passage prévoit " + shown + " d'épaisseur de sol là où le document parle de " + strate.label + ".",
+          "Selon la règle P.C.1-R0, § 3.4.1.1, il faut prévoir " + strate.ref + " ; ce sont des profondeurs minimales pour un aménagement de qualité, sous réserve d'un fond de forme favorable, et le § 3.4.1.2 demande d'interpréter les épaisseurs selon le contexte du projet (continuité des sols, association des strates). " + shown + " serait par exemple largement suffisant pour des vivaces, mais trop peu pour un arbre. Le fond de forme est-il favorable et documenté, l'épaisseur est-elle partagée avec une autre strate, ou est-ce une erreur ?",
+          REF_UNEP_SOL, needle);
+      } else if(!surfaceOnly && strate.key !== "arborée" && cm > strate.max){
+        add("Épaisseur de sol de " + shown + " pour la " + strate.label + " : au-dessus de la référence",
+          "Le passage prévoit " + shown + " d'épaisseur de sol là où le document parle de " + strate.label + ".",
+          "Selon la règle P.C.1-R0, § 3.4.1.1, la référence pour la " + strate.label + " est de " + strate.ref + ". " + shown + " est donc largement suffisant pour cette strate ; le § 3.4.1.2 prévoit en revanche d'associer les strates qui partagent le même espace d'enracinement (par exemple 80 cm partagés entre strate herbacée et strate arborée). L'épaisseur est-elle voulue parce que des arbustes ou des arbres partagent ce sol, ou le volume de terre — et son coût — peut-il être réduit ?",
+          REF_UNEP_SOL, needle);
+      }
+      /* Dans la fourchette de la strate, ou au-dessus pour les arbres
+         (profondeurs minimales) : aucune mention, rien à inventer. */
+    }
+  });
+
+  /* Bordure chiffrée au m² : cohérence d'unité, aucun texte n'impose l'unité */
+  if(has(/bordure/) && has(/bordure[^.]{0,80}(m²|m2)/))
+    add("Bordure chiffrée au m²",
+      "Une ligne de bordure est chiffrée au mètre carré.",
+      "Le fascicule 31 du CCTG (« Bordures et caniveaux en pierre naturelle ou en béton et dispositif de retenue en béton », liste annexée à l'arrêté du 7 octobre 2021) et la NF EN 1340 (février 2004, AFNOR) décrivent des éléments de bordure définis par leur profil ; aucun de ces textes n'impose l'unité de prix. En revanche, le CCAG-Travaux 2021, article 9.2, définit le prix unitaire comme s'appliquant à une nature d'ouvrage dont les quantités sont indiquées à titre évaluatif : l'unité doit donc permettre de mesurer la quantité réellement exécutée. Au m², ni la longueur ni le profil ne se mesurent. Est-ce une coquille pour le mètre linéaire, ou une surface précise est-elle visée ?",
+      REF_CCTG, "bordure");
+
+  /* Référence normative citée mais non vérifiable */
+  if(has(/nf x 00-000|nf [a-z] 00-000|norme xxx|référence fictive|reference fictive/))
+    add("Référence normative non vérifiable telle qu'écrite",
+      "Le document cite une référence de norme qui ne permet pas de l'identifier (indice fictif ou incomplet).",
+      "Une référence utile donne l'indice complet, l'éditeur et la date d'édition, par exemple « NF P98-332, février 2005, AFNOR », de façon à vérifier qu'elle existe et quelle version s'applique au marché. Le CCAG-Travaux 2021, article 4.1, range d'ailleurs le CCTG applicable parmi les pièces contractuelles, après le CCTP, si le marché s'y réfère. Quelle est la référence exacte visée, et sa version est-elle toujours celle applicable ?",
+      REF_CCAG, "norme");
+  else if(has(/conformément à la norme|conformement a la norme|selon la norme|aux normes en vigueur/) &&
+          !has(/nf [a-z]|nf en|en \d{3,}|dtu \d|fascicule \d/))
+    add("Norme invoquée sans indice ni date",
+      "Le document invoque « la norme » ou « les normes en vigueur » sans donner d'indice ni de date d'édition.",
+      "Sans indice ni date, la référence n'est pas vérifiable et on ne peut pas savoir quelle version s'applique au marché. Quelle norme précise est visée (indice, éditeur, date), et est-elle toujours en vigueur à la date du marché ?",
+      REF_CCAG, "norme");
+
+  /* Terrassement sans devenir des terres */
+  if(has(/terrassement/) && !has(/évacuation|evacuation|déblai|deblai|remblai|réemploi|reemploi|mouvement des terres|mise en dépôt|mise en depot/))
+    add("Terrassement sans devenir des terres précisé",
+      "Du terrassement est prévu sans dire ce que deviennent les terres extraites : ni réemploi, ni évacuation, ni dépôt.",
+      "Le fascicule 2 du CCTG, « Terrassements généraux » (version 1.0, décembre 2017, liste annexée à l'arrêté du 7 octobre 2021), traite des déblais, de leur réemploi et du mouvement des terres. Le devenir des terres est-il précisé dans une autre pièce, ou faut-il l'ajouter pour que les offres soient comparables ?",
+      REF_CCTG, "terrassement");
+
+  /* Prix manquant */
+  if(has(/prix non renseigné|prix non renseigne|0,00\s*€/))
+    add("Ligne sans prix, ou à 0,00 €",
+      "Une ligne du document semble sans prix, ou chiffrée à 0,00 €.",
+      "Si le marché est un marché public se référant au CCAG-Travaux 2021 (arrêté du 30 mars 2021, en vigueur depuis le 1er avril 2021), son article 13.1 vise les prestations « pour lesquelles le marché n'a pas prévu de prix » : elles passent alors par la fixation d'un prix nouveau, unitaire ou forfaitaire (article 13.2). La prestation est-elle comprise dans un autre prix ou un forfait, ou le prix est-il simplement manquant ?",
+      REF_CCAG, "prix non renseigné");
+
+  return out;
+}
+
+/* ---------- Passages concernés : extrait au clic, document entier à l'export ---------- */
+function highlightedHtml(){
+  var paras = docText.split(/\n{1,}/).map(function(p){return p.trim();}).filter(Boolean).slice(0,300);
+  var html = paras.map(function(p){ return "<p>"+esc(p)+"</p>"; }).join("");
+  points.forEach(function(pt, i){
+    if(!pt.needle) return;
+    var re = new RegExp("("+pt.needle.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");
+    if(re.test(html))
+      html = html.replace(re, '<mark data-point="'+i+'" tabindex="0">$1<sup>'+(i+1)+'</sup></mark>');
+  });
+  return html || "<p>Aucun texte extractible.</p>";
+}
+
+/* Petit extrait autour du passage concerné, passage en rouge */
+function excerptHtml(pt){
+  if(!pt.needle)
+    return '<p class="where">Passage concerné</p><p>Pas de passage précis : ' +
+      "c'est l'ensemble du document qui est concerné.</p>";
+  var idx = docText.toLowerCase().indexOf(pt.needle.toLowerCase());
+  if(idx < 0)
+    return '<p class="where">Passage concerné</p><p>Passage non retrouvé tel quel ' +
+      "dans le texte extrait ; voir le document exporté.</p>";
+  var start = Math.max(0, idx - 220), end = Math.min(docText.length, idx + pt.needle.length + 220);
+  var before = docText.slice(start, idx).replace(/\s+/g, " ");
+  var hit = docText.slice(idx, idx + pt.needle.length).replace(/\s+/g, " ");
+  var after = docText.slice(idx + pt.needle.length, end).replace(/\s+/g, " ");
+  return '<p class="where">Passage concerné dans le document</p><p>' +
+    (start > 0 ? "… " : "") + esc(before) + "<mark>" + esc(hit) + "</mark>" +
+    esc(after) + (end < docText.length ? " …" : "") + "</p>";
+}
+
+function renderResult(){
+  points = analyse(docText);
+  var n = points.length;
+  $("count").innerHTML = '<span class="big">' + n + "</span>" +
+    (n === 0 ? "mention en conflit technique relevée"
+     : n === 1 ? "mention constitue un conflit technique, à relire pour le client"
+     : "mentions constituent un conflit technique, à relire pour le client");
+  $("count-note").textContent = n
+    ? "Chaque mention donne le contexte relevé dans le document, la référence publique " +
+      "qui l'appuie (avec sa date) et la question à vérifier : est-ce voulu, ou est-ce " +
+      "une erreur ? Cliquez une mention pour voir le passage concerné. L'export Word " +
+      "contient le document entier, passages en rouge, références comprises."
+    : "Aucune mention appuyée à la fois par un contexte suffisant et par une référence " +
+      "publique vérifiable n'a été relevée sur ce document. Plutôt que d'inventer un " +
+      "seuil ou une norme, l'outil ne signale rien. Cela ne vaut pas relecture complète.";
+  $("points").innerHTML = points.map(function(pt, i){
+    return '<li id="point-' + i + '">' +
+      '<button type="button" class="mention-title" data-goto="' + i +
+      '" aria-expanded="false">' + esc(pt.title) + "</button>" +
+      '<p><span class="lbl">Contexte relevé.</span> ' + esc(pt.context) + "</p>" +
+      '<p class="ref"><span class="lbl">Référence publique.</span> ' +
+      '<a href="' + esc(pt.ref.url) + '" target="_blank" rel="noopener noreferrer">' +
+      esc(pt.ref.label) + "</a> — " + esc(pt.ref.detail) + ".</p>" +
+      '<p><span class="lbl">À vérifier.</span> ' + esc(pt.body) + "</p>" +
+      '<div class="excerpt hidden" id="excerpt-' + i + '">' + excerptHtml(pt) + "</div></li>";
+  }).join("");
+  show("step-result");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* Clic sur une mention : ouvrir le passage concerné et y amener l'œil */
+$("points").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-goto]"); if(!btn) return;
+  var i = btn.dataset.goto, box = $("excerpt-" + i), li = $("point-" + i);
+  var opening = box.classList.contains("hidden");
+  document.querySelectorAll(".excerpt").forEach(function(x){ x.classList.add("hidden"); });
+  document.querySelectorAll("#points li.active").forEach(function(x){ x.classList.remove("active"); });
+  document.querySelectorAll("[data-goto]").forEach(function(x){
+    x.setAttribute("aria-expanded", "false"); });
+  if(opening){
+    box.classList.remove("hidden");
+    li.classList.add("active");
+    btn.setAttribute("aria-expanded", "true");
+    box.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+});
+
+/* ---------- Barre de chargement pendant la relecture ---------- */
+var reviewing = false;
+function runReview(){
+  if(reviewing) return;
+  reviewing = true;
+  $("loading-name").textContent = docName;
+  show("step-loading");
+  window.scrollTo({top:0, behavior:"smooth"});
+  var steps = [
+    [25, "Lecture du document…"],
+    [55, "Recherche des postes attendus…"],
+    [80, "Contrôle des unités, épaisseurs et couches…"],
+    [101, "Vérification des références citées…"]
+  ];
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var duration = reduced ? 400 : 2400, start = Date.now();
+  function tick(){
+    var pct = Math.min(100, Math.round((Date.now() - start) / duration * 100));
+    $("bar-fill").style.width = pct + "%";
+    $("bar-pct").textContent = pct + " %";
+    $("bar").setAttribute("aria-valuenow", pct);
+    for(var k = 0; k < steps.length; k++)
+      if(pct < steps[k][0]){ $("bar-step").textContent = steps[k][1]; break; }
+    if(pct < 100){ setTimeout(tick, 40); return; }
+    reviewing = false;
+    renderResult();
+  }
+  tick();
+}
+
+/* ---------- Étapes 1 et 2 ---------- */
+function ready(text, name){
+  setStatus("");
+  var verdict = detectDomain(text);
+  if(!verdict.ok){
+    /* Garde-fou : rien n'est gardé, rien n'est analysé. */
+    docText = ""; docName = ""; points = [];
+    $("rejected-name").textContent = name;
+    $("rejected-note").textContent =
+      (verdict.kind === "cv"
+        ? "Ce document ressemble plutôt à un CV. "
+        : verdict.kind === "legal"
+        ? "Ce document ressemble plutôt à un document juridique. "
+        : verdict.kind === "portfolio"
+        ? "Ce document ressemble plutôt à un portfolio ou à une présentation " +
+          "de références : il parle du métier, mais ce n'est pas un document " +
+          "technique à relire (CCTP, DPGF, descriptif de travaux…). "
+        : verdict.kind === "weak"
+        ? "Des termes de VRD ou de paysage y figurent, mais rien qui ressemble " +
+          "à un document technique à relire : ni articles, ni quantités, ni " +
+          "prix, ni prescriptions. "
+        : verdict.kind === "short"
+        ? "Trop peu de texte lisible a été extrait pour reconnaître le document " +
+          "(scan image, peut-être) : réexportez-le en texte natif. "
+        : "Aucun terme de VRD ou de paysage n'y a été relevé " +
+          "(CCTP, DPGF, terrassement, bordures, plantations…). ") +
+      "La relecture n'a pas été lancée.";
+    show("step-rejected");
+    window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  docText = text; docName = name;
+  $("confirm-name").textContent = name;
+  $("confirm-recognized").innerHTML =
+    "<strong>Document reconnu : VRD / paysage</strong> (termes relevés : " +
+    esc(verdict.terms.join(", ")) + ").";
+  $("check-yes").checked = false;
+  $("btn-run").disabled = true;
+  show("step-confirm");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("btn-rejected-restart").addEventListener("click", function(){
+  show("step-import");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+$("check-yes").addEventListener("change", function(){ $("btn-run").disabled = !this.checked; });
+$("btn-run").addEventListener("click", runReview);
+$("btn-example").addEventListener("click", function(e){
+  e.preventDefault();
+  ready(EXAMPLE_TEXT, "Exemple fictif aux 6 erreurs");
+});
+$("btn-restart").addEventListener("click", function(){
+  docText = ""; docName = ""; points = [];
+  show("step-import");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* ---------- Import ---------- */
+function readFile(file){
+  if(!file) return;
+  var ext = (file.name.split(".").pop()||"").toLowerCase();
+  setStatus("Lecture de « "+file.name+" »…", true);
+  var done = function(text){ ready(text, file.name); };
+  var fail = function(msg){ setStatus(msg); };
+  if(["txt","md","csv"].indexOf(ext) > -1){
+    file.text().then(done).catch(function(){ fail("Impossible de lire ce fichier texte."); });
+  } else if(ext === "docx"){
+    if(!window.mammoth) return fail("Le lecteur Word n'a pas chargé (connexion ?). Réessayez, ou exportez en PDF/texte.");
+    file.arrayBuffer().then(function(buf){ return mammoth.extractRawText({arrayBuffer:buf}); })
+      .then(function(r){ done(r.value); })
+      .catch(function(){ fail("Word illisible : ce .docx semble corrompu ou protégé."); });
+  } else if(ext === "xlsx" || ext === "xls"){
+    if(!window.XLSX) return fail("Le lecteur Excel n'a pas chargé (connexion ?). Réessayez, ou exportez en CSV.");
+    file.arrayBuffer().then(function(buf){
+      var wb = XLSX.read(buf,{type:"array"}), lines = [];
+      wb.SheetNames.forEach(function(sn){
+        lines.push("Feuille : "+sn);
+        XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1}).forEach(function(row){
+          var cells = row.filter(function(c){ return c!==null && c!==undefined && c!==""; });
+          if(cells.length) lines.push(cells.join(" · "));
+        });
+      });
+      done(lines.join("\n"));
+    }).catch(function(){ fail("Excel illisible : ce fichier semble corrompu ou protégé."); });
+  } else if(ext === "pdf"){
+    if(!window.pdfjsLib) return fail("Le lecteur PDF n'a pas chargé (connexion ?). Réessayez, ou exportez en Word/texte.");
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    file.arrayBuffer().then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; })
+      .then(function(pdf){
+        var pages = [], chain = Promise.resolve();
+        for(var i=1;i<=Math.min(pdf.numPages,60);i++)(function(p){
+          chain = chain.then(function(){ return pdf.getPage(p); })
+            .then(function(page){ return page.getTextContent(); })
+            .then(function(tc){ pages.push(tc.items.map(function(it){return it.str;}).join(" ")); });
+        })(i);
+        return chain.then(function(){ done(pages.join("\n\n")); });
+      }).catch(function(){ fail("PDF illisible ou protégé par mot de passe."); });
+  } else {
+    fail("Format non pris en charge : ."+ext+". Utilisez Word .docx, Excel .xlsx, PDF, .txt ou .csv.");
+  }
+}
+var input = $("file-input"), drop = $("drop");
+input.addEventListener("change", function(){ readFile(input.files[0]); input.value=""; });
+drop.addEventListener("click", function(){ input.click(); });
+drop.addEventListener("keydown", function(e){
+  if(e.key==="Enter"||e.key===" "){ e.preventDefault(); input.click(); }
+});
+["dragenter","dragover"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+["dragleave","drop"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+drop.addEventListener("drop", function(e){ readFile(e.dataTransfer.files[0]); });
+
+/* ---------- Export Word modifiable (.doc) ---------- */
+$("btn-export").addEventListener("click", function(){
+  var body = highlightedHtml()
+    .replace(/<mark data-point="\d+" tabindex="0">/g,
+      '<span style="background:#fdecea;color:#b42318;text-decoration:underline">')
+    .replace(/<\/mark>/g, "</span>");
+  var list = points.length
+    ? "<h2>Mentions à relire</h2><ol>" + points.map(function(pt){
+        return "<li><b style=\"color:#b42318\">"+esc(pt.title)+"</b><br>" +
+          "<b>Contexte relevé.</b> "+esc(pt.context)+"<br>" +
+          "<b>Référence publique.</b> "+esc(pt.ref.label)+" — "+esc(pt.ref.detail)+
+          " ("+esc(pt.ref.url)+")<br>" +
+          "<b>À vérifier.</b> "+esc(pt.body)+"</li>";
+      }).join("") + "</ol>"
+    : "<p>Aucune mention appuyée par un contexte suffisant et une référence publique vérifiable.</p>";
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+    'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
+    "<title>Relecture technique</title>" +
+    "<style>body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5}" +
+    "h1{font-size:22pt}h2{font-size:15pt}li{margin-bottom:12pt}</style></head><body>" +
+    "<h1>Relecture technique</h1>" +
+    "<p><i>Document : "+esc(docName)+" — relu le "+
+      esc(new Date().toLocaleDateString("fr-FR"))+
+      ". Les passages en rouge sont à vérifier : est-ce voulu, ou est-ce une erreur ?</i></p>" +
+    body + list + "</body></html>";
+  var blob = new Blob(["\ufeff"+html], {type:"application/msword"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "relecture-technique.doc";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+</script>
+</body>
+</html>
