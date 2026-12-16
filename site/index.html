@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>Relecture technique</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <style>
   *{box-sizing:border-box}
   body{
@@ -144,12 +145,15 @@
   l'analyse.</p>
 
   <div class="notice">
-    <p><strong>Vos fichiers restent sur votre appareil.</strong> Dans cette maquette,
-    le document importé est lu et analysé localement, dans votre navigateur : il n'est
-    envoyé sur aucun serveur et n'est pas conservé. Avant d'importer un CCTP, une DPGF,
-    un DQE ou une fiche descriptive de chantier, retirez les informations personnelles
-    qui ne servent pas à la relecture (noms, coordonnées, signatures).
-    <a href="#rgpd">Lire l'encadré RGPD et conformité</a>.</p>
+    <p><strong>Protection retenue : aucun envoi, aucun stockage.</strong> Le document
+    importé est lu et analysé uniquement dans la mémoire de votre navigateur : il n'est
+    transmis à aucun serveur, n'est écrit ni dans un cookie ni dans un stockage local,
+    et il est effacé quand vous fermez ou rechargez la page. Il n'y a donc pas de
+    transfert à chiffrer — c'est plus protecteur qu'un envoi chiffré vers un serveur
+    qui lirait ensuite le document en clair. Avant d'importer un CCTP, une DPGF, un DQE
+    ou une fiche descriptive de chantier, retirez quand même les informations
+    personnelles qui ne servent pas à la relecture (noms, coordonnées, signatures).
+    <a href="#rgpd">Lire pourquoi le chiffrement seul ne suffit pas (encadré RGPD)</a>.</p>
   </div>
 
   <!-- Étape 1 -->
@@ -176,6 +180,7 @@
       <span>Oui, lancer la relecture technique de ce document.</span>
     </label>
     <button id="btn-run" type="button" disabled>Relire le document</button>
+    <button id="btn-cancel-confirm" type="button" class="ghost">Annuler et effacer le document</button>
   </section>
 
   <!-- Garde-fou : fichier écarté avant toute analyse -->
@@ -209,7 +214,7 @@
     <ol class="points" id="points"></ol>
     <div class="actions">
       <button id="btn-export" type="button">Exporter en Word modifiable</button>
-      <button id="btn-restart" type="button" class="ghost">Importer un autre fichier</button>
+      <button id="btn-restart" type="button" class="ghost">Effacer et importer un autre fichier</button>
     </div>
   </section>
 
@@ -221,7 +226,7 @@
       descriptif de chantier, aux formats Word .docx, Excel .xlsx, PDF ou texte.
       Un garde-fou vérifie d'abord qu'il s'agit bien d'un document technique de VRD
       ou de paysage : un CV, un portfolio ou un document juridique est écarté avant
-      toute analyse.</li>
+      toute analyse. Le fichier ne quitte pas votre appareil : lecture et analyse se font dans le navigateur, sans envoi ni stockage.</li>
       <li><strong>Le document est relu automatiquement.</strong> Chaque point relevé
       est mis en contexte : ce qui est écrit, pour quel ouvrage, quelle strate
       végétale, quelle quantité. Une mention n'est émise que si ce contexte permet
@@ -278,17 +283,55 @@
     est lui aussi généré sur votre appareil. C'est le fonctionnement le plus sobre
     côté RGPD : pas de conservation, pas de transmission.</p>
 
+    <h3>Les données sensibles sont-elles chiffrées pendant l'import ?</h3>
+    <p>Il n'y a pas d'import vers un serveur, donc pas de transfert à chiffrer :
+    le document reste dans la mémoire de votre navigateur, puis il est effacé à la
+    fermeture ou au rechargement de la page. Nous n'affichons pas « données
+    chiffrées », parce qu'aucun chiffrement du document n'est actif — l'annoncer
+    serait trompeur. Le seul chiffrement en jeu est celui de la connexion HTTPS
+    (TLS) qui sert la page elle-même, quand le site est hébergé en HTTPS ; il
+    protège le chargement de la page, pas un document qui ne part nulle part.</p>
+    <p>Et non, chiffrer pendant l'import ne rendrait pas le site « compatible
+    RGPD » à lui seul. Le chiffrement en transit (HTTPS/TLS) protège le canal
+    contre l'interception, mais le serveur destinataire lit le document en clair :
+    il ne règle ni la finalité du traitement, ni la durée de conservation, ni le
+    partage avec un prestataire d'IA, ni les droits des personnes. C'est une mesure
+    de sécurité parmi d'autres, pas la conformité entière. Ne rien envoyer, comme
+    ici, supprime le problème à la racine.</p>
+
     <h3>Le site anonymise-t-il les informations pour les rendre intraçables ?</h3>
     <p>Il n'a pas à le faire dans cette maquette, puisque rien ne quitte votre
     appareil. Une anonymisation automatique n'est d'ailleurs pas mise en place, et
     elle ne suffirait pas à elle seule : elle peut rater un nom, et un chantier reste
     souvent identifiable par son contexte (lieu, ouvrage, montants). Modifier le texte
-    avant analyse risquerait en outre d'altérer les clauses à relire. Si une version
-    ultérieure devait envoyer le document vers un serveur ou un prestataire d'IA,
-    il faudrait, <em>avant</em> son ouverture : anonymiser ou pseudonymiser ce qui
-    peut l'être avant l'envoi, chiffrer les échanges, limiter strictement la durée
-    de conservation, encadrer le sous-traitant par contrat, informer les utilisateurs
-    et tenir le registre des traitements.</p>
+    avant analyse risquerait en outre d'altérer les clauses à relire.</p>
+    <p>Si une version ultérieure devait un jour envoyer le document vers un serveur
+    ou un prestataire d'IA externe, elle ne devrait pas ouvrir avant d'avoir réuni
+    toutes ces conditions :</p>
+    <ul>
+      <li><strong>Chiffrement en transit</strong> : échanges en HTTPS/TLS uniquement,
+      sans exception.</li>
+      <li><strong>Chiffrement au repos</strong> si le fichier ou le texte est stocké,
+      même temporairement, avec des clés gérées séparément des données.</li>
+      <li><strong>Pseudonymisation avant envoi</strong> : noms de personnes et
+      d'entreprises, adresses, téléphones, e-mails et signatures remplacés par des
+      étiquettes avant tout envoi à l'IA, la correspondance restant séparée.
+      L'anonymisation ne serait revendiquée que si toute réidentification est
+      réellement impossible, contexte du chantier compris.</li>
+      <li><strong>Suppression automatique</strong> après analyse, durée de
+      conservation courte et définie à l'avance, sauvegardes purgées, et aucune
+      réutilisation des documents pour entraîner un modèle sans autorisation
+      explicite.</li>
+      <li><strong>Accès limité et journalisation sobre</strong> : seules les
+      personnes qui en ont besoin, traces minimales.</li>
+      <li><strong>Sous-traitants encadrés</strong> : hébergeur et prestataire d'IA
+      identifiés, contrat de traitement des données, lieu d'hébergement connu et
+      transferts hors Union européenne encadrés s'il y en a.</li>
+      <li><strong>Information et droits</strong> : finalité et base légale annoncées,
+      registre des traitements tenu, droits d'accès, de rectification et
+      d'effacement exerçables, et analyse d'impact si le risque le justifie.</li>
+    </ul>
+    <p>Sans ces conditions réunies, pas de passage serveur : l'analyse reste locale.</p>
 
     <h3>Faut-il retirer les informations avant d'importer ?</h3>
     <p>Oui, pour tout ce qui ne sert pas à la relecture technique — c'est le principe
@@ -302,9 +345,11 @@
     </ul>
     <p>Gardez en revanche ce qui fait le contexte technique : nature des ouvrages,
     strates végétales, quantités, unités, prix, références normatives citées.
-    Si le document contient des adresses e-mail ou des numéros de téléphone,
-    l'outil vous le signale avant de lancer la relecture, pour que vous puissiez
-    revérifier votre fichier.</p>
+    Avant de lancer la relecture, l'outil signale ce qu'il détecte localement —
+    adresses e-mail, numéros de téléphone, IBAN, numéros de sécurité sociale
+    possibles, mentions de signature ou d'état civil. Cette détection n'est pas
+    exhaustive : les noms et les adresses postales ne se détectent pas de façon
+    fiable automatiquement, relisez donc votre copie de travail vous-même.</p>
 
     <h3>Vos droits</h3>
     <p>Pour toute question sur vos données, utilisez le formulaire de contact
@@ -357,6 +402,16 @@
       <summary>Mon fichier est-il envoyé sur un serveur ?</summary>
       <p>Non. Il est lu et analysé localement, dans votre navigateur, et l'export Word
       est généré sur votre appareil. Rien n'est conservé par le site.</p>
+    </details>
+    <details>
+      <summary>Les données sont-elles chiffrées pendant l'import ?</summary>
+      <p>Il n'y a pas d'envoi vers un serveur, donc pas de transfert à chiffrer :
+      le document reste dans la mémoire de votre navigateur et disparaît à la
+      fermeture de la page. Le chiffrement en transit (HTTPS/TLS) protégerait un
+      envoi contre l'interception, mais il ne rendrait pas le site conforme au RGPD
+      à lui seul : le destinataire lirait le document en clair, et les questions de
+      conservation, de partage et de droits resteraient entières. Ne rien envoyer
+      est plus protecteur. Détail dans l'encadré RGPD ci-dessus.</p>
     </details>
     <details>
       <summary>Quels documents sont relus ?</summary>
@@ -457,8 +512,10 @@
   <p>Vous devez disposer des droits nécessaires sur les documents importés. Avant
   l'import, retirez les données personnelles qui ne servent pas à la relecture
   (noms, coordonnées, signatures) et n'importez aucune donnée sensible. Le fichier
-  est analysé localement, dans votre navigateur : rien n'est envoyé sur un serveur,
-  rien n'est conservé, et l'export Word est généré sur votre appareil. Voir la
+  est analysé localement, dans la mémoire de votre navigateur : rien n'est envoyé
+  sur un serveur, rien n'est stocké (ni cookie, ni stockage local), le document est
+  effacé à la fermeture ou au rechargement de la page, et l'export Word est généré
+  sur votre appareil. Voir la
   <a href="#confidentialite" data-legal="page-confidentialite">politique de
   confidentialité</a>.</p>
   <h3>Propriété intellectuelle</h3>
@@ -485,13 +542,16 @@
   par le <a href="#contact">formulaire de contact</a>, sans adresse e-mail affichée.</p>
   <h3>Vos fichiers restent chez vous</h3>
   <p>Le document importé (CCTP, DPGF, DQE, fiche de chantier…) est lu et analysé
-  localement, dans votre navigateur. Il n'est envoyé sur aucun serveur, n'est pas
-  conservé par le site et disparaît lorsque vous fermez ou rechargez la page.
-  L'export Word est généré sur votre appareil. Le site n'a donc pas besoin de
-  conserver vos données pour fonctionner, et aucune anonymisation automatique
-  n'est appliquée : rien ne quitte votre appareil. Par minimisation, retirez
-  néanmoins avant l'import les noms, coordonnées et signatures qui ne servent pas
-  à la relecture, et n'importez aucune donnée sensible.</p>
+  uniquement dans la mémoire vive de votre navigateur. Il n'est envoyé sur aucun
+  serveur, n'est écrit ni dans un cookie, ni dans un stockage local, ni dans une
+  base de données, et il est effacé lorsque vous fermez ou rechargez la page, ou
+  quand vous cliquez « Annuler et effacer le document » / « Effacer et importer un
+  autre fichier ». L'export Word est généré sur votre appareil. Il n'y a donc pas
+  de transfert du document à chiffrer, et le site n'annonce pas de chiffrement du
+  document qui n'existerait pas. Aucune anonymisation automatique n'est appliquée :
+  rien ne quitte votre appareil. Par minimisation, retirez néanmoins avant l'import
+  les noms, coordonnées et signatures qui ne servent pas à la relecture, et
+  n'importez aucune donnée sensible.</p>
   <h3>Formulaire de contact</h3>
   <p>Sur cette maquette, le formulaire n'est pas encore raccordé à un service
   d'envoi : aucun message n'est transmis ni conservé. Lorsque l'envoi sera activé,
@@ -508,7 +568,9 @@
   lecteurs de fichiers (Word, Excel, PDF) depuis le réseau cdnjs. Ces services
   reçoivent les informations techniques habituelles d'une requête web (adresse IP,
   navigateur), selon leurs propres politiques. Le contenu de vos documents ne leur
-  est jamais transmis.</p>
+  est jamais transmis. Les lecteurs de fichiers sont en outre chargés avec une
+  empreinte d'intégrité (SRI) que le navigateur vérifie : un script modifié en
+  chemin serait rejeté au lieu d'être exécuté.</p>
   <h3>Hébergement</h3>
   <p>L'hébergeur, qui sera nommé dans les mentions légales avant la mise en ligne,
   peut enregistrer des journaux techniques d'accès (adresse IP, page demandée) pour
@@ -521,9 +583,13 @@
   sont pas respectés, vous pouvez saisir la CNIL.</p>
   <h3>Évolution du service</h3>
   <p>Si une version ultérieure devait traiter les documents sur un serveur ou via un
-  prestataire d'IA, cette politique serait mise à jour avant son ouverture :
-  finalités, base légale, anonymisation ou pseudonymisation avant envoi, durée de
-  conservation, sous-traitants et transferts éventuels y seraient décrits.</p>
+  prestataire d'IA, cette politique serait mise à jour <em>avant</em> son ouverture,
+  et le service ne démarrerait qu'avec : chiffrement en transit (HTTPS/TLS),
+  chiffrement au repos en cas de stockage même temporaire, pseudonymisation avant
+  tout envoi externe, suppression automatique après analyse sans réutilisation pour
+  entraîner un modèle, accès limité, sous-traitants identifiés et encadrés par
+  contrat, transferts éventuels décrits, finalités et base légale annoncées, et
+  droits des personnes exerçables. Le chiffrement seul ne suffirait pas.</p>
   <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
 </section>
 
@@ -548,7 +614,7 @@
   faute&nbsp;» : elle demande si c'est voulu. Références vérifiées le 16 décembre 2026 ;
   la version applicable reste celle du marché concerné. Un garde-fou écarte avant
   analyse les fichiers qui ne traitent ni de VRD ni de paysage (CV, portfolio, document
-  juridique…). Le document reste dans votre navigateur, rien n'est envoyé sur un serveur.
+  juridique…). Analyse 100 % locale : le document reste dans la mémoire de votre navigateur, rien n'est envoyé ni stocké, tout est effacé à la fermeture de la page.
 </footer>
 
 <script>
@@ -983,12 +1049,56 @@ function runReview(){
 }
 
 /* ---------- Étapes 1 et 2 ---------- */
+/* Détection locale de données personnelles : signalement seulement, rien
+   n'est transmis ni masqué automatiquement. Non exhaustive (les noms et
+   adresses postales ne se détectent pas de façon fiable). */
+function detectPersonalData(text){
+  var found = [];
+  function count(re, label){
+    var n = (text.match(re) || []).length;
+    if(n) found.push(n + " " + label);
+  }
+  count(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "adresse(s) e-mail");
+  count(/(?:\+33|0033|0)\s*[1-9](?:[\s.-]*\d{2}){4}/g, "numéro(s) de téléphone");
+  count(/\bFR\d{2}(?:[ ]?\d{4}){5}[ ]?\d{3}\b/gi, "IBAN français");
+  count(/\b[12][ ]?\d{2}[ ]?(?:0[1-9]|1[0-2])[ ]?\d{2}[ ]?\d{3}[ ]?\d{3}[ ]?\d{2}\b/g,
+    "numéro(s) de sécurité sociale possible(s)");
+  count(/signature|signé par|signe par|date de naissance|né le|née le/gi,
+    "mention(s) de signature ou d'état civil");
+  return found;
+}
+
+/* Effacement explicite : le document ne vit qu'en mémoire vive, jamais dans
+   un cookie ou un stockage local. On vide le texte, le nom, les mentions et
+   tout l'affichage qui en dérive. */
+function clearDocument(){
+  docText = ""; docName = ""; points = [];
+  $("confirm-name").textContent = "";
+  $("confirm-recognized").innerHTML = "";
+  $("pii-warning-text").innerHTML = "";
+  $("pii-warning").classList.add("hidden");
+  $("check-yes").checked = false;
+  $("btn-run").disabled = true;
+  $("rejected-name").textContent = "";
+  $("rejected-note").textContent = "";
+  $("loading-name").textContent = "";
+  $("count").innerHTML = "";
+  $("count-note").textContent = "";
+  $("points").innerHTML = "";
+  var fi = $("file-input"); if(fi) fi.value = "";
+}
+/* Fermeture, rechargement, retour arrière depuis le cache : on efface. */
+window.addEventListener("pagehide", clearDocument);
+window.addEventListener("pageshow", function(e){
+  if(e.persisted){ clearDocument(); show("step-import"); }
+});
+
 function ready(text, name){
   setStatus("");
   var verdict = detectDomain(text);
   if(!verdict.ok){
     /* Garde-fou : rien n'est gardé, rien n'est analysé. */
-    docText = ""; docName = ""; points = [];
+    clearDocument();
     $("rejected-name").textContent = name;
     $("rejected-note").textContent =
       (verdict.kind === "cv"
@@ -1014,18 +1124,15 @@ function ready(text, name){
     return;
   }
   docText = text; docName = name;
-  /* Signalement RGPD : coordonnées détectées localement, rien n'est transmis. */
-  var emails = (text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).length;
-  var phones = (text.match(/(?:\+33|0033|0)\s*[1-9](?:[\s.-]*\d{2}){4}/g) || []).length;
-  if(emails + phones > 0){
+  /* Signalement RGPD : détection locale, rien n'est transmis. */
+  var personal = detectPersonalData(text);
+  if(personal.length){
     $("pii-warning-text").innerHTML = "<strong>Données personnelles détectées :</strong> " +
-      (emails ? emails + " adresse(s) e-mail" : "") +
-      (emails && phones ? " et " : "") +
-      (phones ? phones + " numéro(s) de téléphone" : "") +
+      esc(personal.join(", ").replace(/, ([^,]*)$/, " et $1")) +
       " dans ce document. Le fichier reste sur votre appareil et rien n'est transmis, " +
-      "mais par minimisation, vérifiez si ces coordonnées — et les noms ou signatures " +
-      "éventuels — sont nécessaires à la relecture. Sinon, retirez-les de votre copie " +
-      "de travail et réimportez le fichier.";
+      "mais par minimisation, vérifiez si ces informations — et les noms ou adresses " +
+      "éventuels, que cette détection ne repère pas de façon fiable — sont nécessaires " +
+      "à la relecture. Sinon, retirez-les de votre copie de travail et réimportez le fichier.";
     $("pii-warning").classList.remove("hidden");
   } else {
     $("pii-warning").classList.add("hidden");
@@ -1040,6 +1147,7 @@ function ready(text, name){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 $("btn-rejected-restart").addEventListener("click", function(){
+  clearDocument();
   show("step-import");
   window.scrollTo({top:0, behavior:"smooth"});
 });
@@ -1049,9 +1157,16 @@ $("btn-example").addEventListener("click", function(e){
   e.preventDefault();
   ready(EXAMPLE_TEXT, "Exemple fictif aux 6 erreurs");
 });
-$("btn-restart").addEventListener("click", function(){
-  docText = ""; docName = ""; points = [];
+$("btn-cancel-confirm").addEventListener("click", function(){
+  clearDocument();
   show("step-import");
+  setStatus("Document effacé de la mémoire du navigateur. Rien n'a été envoyé ni conservé.", true);
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+$("btn-restart").addEventListener("click", function(){
+  clearDocument();
+  show("step-import");
+  setStatus("Document effacé de la mémoire du navigateur. Rien n'a été envoyé ni conservé.", true);
   window.scrollTo({top:0, behavior:"smooth"});
 });
 
