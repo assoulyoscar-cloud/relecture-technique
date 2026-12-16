@@ -61,3 +61,17 @@ Exemple : norme garde-corps sur la hauteur et la distance de chute mise en place
 - Chaque annotation est appuyée par un élément public vérifiable : norme AFNOR, CCAG, fascicule, texte officiel, avec référence précise et dates, par exemple « selon la norme NF …, appliquée depuis juillet 2023, l'épaisseur ne doit pas dépasser … ». Pas d'appui tiré d'un autre CCTP.
 - Sans source vérifiable, l'annotation le dit et reste une simple question de contexte, sans référence fabriquée.
 - Toujours mise en contexte : 60 cm de terre, c'est trop peu pour un arbre, largement suffisant pour des vivaces. L'annotation tient compte de ce qui est planté ou construit à cet endroit avant de signaler un écart.
+
+## Architecture et veille des normes
+
+### Aujourd'hui, prototype
+- Page statique unique, tout se passe dans le navigateur de l'utilisateur : import Word, Excel, PDF ou texte, garde-fou de domaine, règles de relecture, annotations sourcées, export Word modifiable.
+- Aucun serveur, aucune base de données, aucun envoi du fichier : le document importé ne quitte pas l'appareil.
+- Les références citées sont écrites dans le code, vérifiées sur les sources officielles au moment de l'écriture. Aucune veille automatique n'est encore branchée : ni rappel, ni cloud, ni GitHub Actions ne surveillent les normes à ce jour.
+
+### Cible, site de test Vercel
+- Frontend Vercel, même parcours épuré. Backend léger seulement si nécessaire, analyse par mots-clés et contexte, base de normes versionnée.
+- Base de normes : chaque référence avec source officielle, dates d'application, lien, statut à jour, remplacée ou à vérifier. Départ : les 23 références de MOE Copilot, à vérifier une par une avant tout usage.
+- Veille tous les cinq mois, sources officielles uniquement : AFNOR, Légifrance, fascicules du CCTG, CCAG, règles professionnelles. Deux voies possibles, à choisir : tâche planifiée côté Muse qui prépare un rapport et alerte Oscar, ou GitHub Actions dans le dépôt qui ouvre une issue ou une pull request de mise à jour.
+- Règle d'import : nouvelle norme vérifiée sur la source officielle, import direct dans la base ; au moindre doute, pas d'import, alerte à Oscar qui tranche. Oscar n'intervient que sur les doutes, pas sur la veille courante.
+- Chaque mise à jour de la base est versionnée sur GitHub : on sait quelle version des normes a servi à chaque relecture, et on peut revenir en arrière.
