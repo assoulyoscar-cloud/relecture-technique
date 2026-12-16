@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>Relecture technique</title>
+<title>RELECTURE TECHNIQUE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -21,9 +21,9 @@
     font-size:15px;line-height:1.6;
     padding:0 20px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  main{max-width:760px;margin:0 auto;padding:56px 0 72px}
-  h1{font-family:"Playfair Display","Times New Roman",Times,serif;font-size:clamp(2.4rem,7vw,3.6rem);font-weight:700;line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-transform:lowercase}
-  .intro{font-size:1rem;color:#333;margin:0 0 48px;max-width:34em}
+  main{max-width:760px;margin:0 auto;padding:40px 0 56px}
+  h1{font-family:"Playfair Display","Times New Roman",Times,serif;font-size:clamp(1.85rem,6vw,3.1rem);font-weight:700;line-height:1.08;margin:0 0 12px;letter-spacing:.015em;text-transform:uppercase}
+  .intro{font-size:1rem;color:#333;margin:0 0 30px;max-width:34em}
   h2{font-size:1.18rem;margin:0 0 14px;font-weight:700}
   h2 .num{color:#b42318}
   section{margin:0 0 44px}
@@ -97,7 +97,7 @@
   .legal-nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;font-size:.92rem}
   .legal-nav a{padding:6px 0}
   .legal{max-width:760px;margin:0 auto 44px;border-top:1px solid #ddd;padding-top:28px}
-  .legal h2{font-family:"Playfair Display","Times New Roman",Times,serif;font-size:1.7rem;text-transform:lowercase;margin:0 0 18px}
+  .legal h2{font-family:"Playfair Display","Times New Roman",Times,serif;font-size:1.7rem;margin:0 0 18px}
   .legal h3{font-size:1.02rem;margin:24px 0 6px}
   .legal p{margin:0 0 10px;color:#222}
   .legal a{color:#b42318}
@@ -109,7 +109,7 @@
   .notice a{color:#b42318}
   .encadre{border:1.5px solid #111;padding:26px 26px 10px;margin:0 0 36px}
   .encadre h2{font-family:"Playfair Display","Times New Roman",Times,serif;
-    font-size:1.55rem;text-transform:lowercase;margin:0 0 16px}
+    font-size:1.55rem;margin:0 0 16px}
   .encadre h3{font-size:1.02rem;margin:22px 0 6px}
   .encadre p{margin:0 0 12px;color:#222}
   .encadre ul,.encadre ol{margin:0 0 14px;padding-left:1.4em}
@@ -132,29 +132,59 @@
   details{border-top:1px solid #ddd;padding:14px 0}
   details summary{cursor:pointer;font-weight:700;min-height:24px}
   details p{margin:10px 0 0;color:#222}
+
+  /* Bandes déroulantes : chaque texte explicatif, replié par défaut */
+  .bandes{margin:0 0 8px}
+  details.bande{border-top:1.5px solid #111;padding:0}
+  details.bande:last-child{border-bottom:1.5px solid #111}
+  details.bande>summary{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    cursor:pointer;list-style:none;min-height:56px;padding:14px 2px;
+    font-family:"Playfair Display","Times New Roman",Times,serif;
+    font-size:1.28rem;font-weight:700;line-height:1.25;color:#111}
+  details.bande>summary::-webkit-details-marker{display:none}
+  details.bande>summary::after{content:"+";font-family:"Times New Roman",Times,serif;
+    font-size:1.5rem;font-weight:400;color:#b42318;flex:none;line-height:1}
+  details.bande[open]>summary::after{content:"\2212"}
+  details.bande>summary:hover{color:#b42318}
+  .bande-body{padding:2px 2px 22px;color:#222}
+  .bande-body h3{font-size:1.02rem;margin:22px 0 6px;color:#111}
+  .bande-body h3:first-child{margin-top:4px}
+  .bande-body p{margin:0 0 12px}
+  .bande-body ul,.bande-body ol{margin:0 0 14px;padding-left:1.4em}
+  .bande-body li{margin-bottom:8px}
+  .bande-body a{color:#b42318}
+  .bande-body details{border-top:1px solid #ddd;padding:12px 0}
+  .bande-body details:last-child{border-bottom:1px solid #ddd}
+  .bande-body details summary{cursor:pointer;font-weight:700;min-height:28px;
+    display:flex;align-items:center}
+  .bande-body details p{margin:10px 0 0}
+  footer details.bande{border-top:1px solid #ddd}
+  footer details.bande:last-child{border-bottom:1px solid #ddd}
+  footer details.bande>summary{font-family:"Times New Roman",Times,serif;
+    font-size:.98rem;min-height:48px;padding:10px 2px}
+  footer .bande-body{font-size:.9rem}
+
+  /* Encadré paiement futur */
+  .paiement{border:1.5px solid #111;padding:22px 26px;margin:0 0 40px}
+  .paiement .prix{font-family:"Playfair Display","Times New Roman",Times,serif;
+    font-size:2.2rem;font-weight:700;line-height:1.1;margin:0 0 6px}
+  .paiement .prix span{font-size:1rem;font-weight:400;color:#333}
+  .paiement p{margin:0 0 12px;color:#222}
+  .paiement a{color:#b42318}
+  .paiement .actions-paiement{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+  .paiement .bientot{font-style:italic;color:#555;margin:0}
+  @media (max-width:560px){.paiement{padding:20px 18px}
+    details.bande>summary{font-size:1.15rem}}
   @media (max-width:560px){.encadre{padding:20px 18px 6px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>relecture technique</h1>
-  <p class="intro">Importez un document de VRD ou de paysage. Chaque mention à relire est
-  mise en contexte et appuyée par une référence publique vérifiable — norme AFNOR,
-  fascicule du CCTG, CCAG, arrêté — précisée avec sa date. Sans contexte suffisant ou
-  sans référence, aucune mention n'est inventée. Tout autre fichier est écarté avant
-  l'analyse.</p>
-
-  <div class="notice">
-    <p><strong>Protection retenue : aucun envoi, aucun stockage.</strong> Le document
-    importé est lu et analysé uniquement dans la mémoire de votre navigateur : il n'est
-    transmis à aucun serveur, n'est écrit ni dans un cookie ni dans un stockage local,
-    et il est effacé quand vous fermez ou rechargez la page. Il n'y a donc pas de
-    transfert à chiffrer — c'est plus protecteur qu'un envoi chiffré vers un serveur
-    qui lirait ensuite le document en clair. Avant d'importer un CCTP, une DPGF, un DQE
-    ou une fiche descriptive de chantier, retirez quand même les informations
-    personnelles qui ne servent pas à la relecture (noms, coordonnées, signatures).
-    <a href="#rgpd">Lire pourquoi le chiffrement seul ne suffit pas (encadré RGPD)</a>.</p>
-  </div>
+  <h1>RELECTURE TECHNIQUE</h1>
+  <p class="intro">Importez un document de VRD ou de paysage — CCTP, DPGF, DQE…
+  Vous recevez les mentions à vérifier, chacune appuyée par une référence publique
+  datée. Analyse 100&nbsp;% locale&nbsp;: rien n'est envoyé, rien n'est stocké.</p>
 
   <!-- Étape 1 -->
   <section id="step-import">
@@ -218,9 +248,41 @@
     </div>
   </section>
 
+  <!-- Paiement futur : à prévoir, pas encore actif -->
+  <section class="encadre paiement" id="paiement" aria-label="Paiement, à prévoir">
+    <h2>paiement — à prévoir</h2>
+    <p class="prix">10&nbsp;€ <span>par document importé</span></p>
+    <p>Le paiement sécurisé par <a href="https://stripe.com/fr/payments/features"
+    target="_blank" rel="noopener noreferrer">Stripe</a> est prévu pour la version
+    payante : il n'est pas encore actif et aucun lien de paiement n'existe à ce jour.
+    Pour l'instant, ce prototype est gratuit et aucun paiement ne vous sera demandé.</p>
+    <div class="actions-paiement">
+      <button type="button" disabled aria-disabled="true">Payer avec Stripe — bientôt</button>
+      <p class="bientot">Bouton inactif en attendant l'ouverture du paiement.</p>
+    </div>
+  </section>
+
+  <div class="bandes">
+  <!-- Protection : aucun envoi, aucun stockage -->
+  <details class="bande" id="protection">
+    <summary>protection : aucun envoi, aucun stockage</summary>
+    <div class="bande-body">
+    <p><strong>Protection retenue : aucun envoi, aucun stockage.</strong> Le document
+    importé est lu et analysé uniquement dans la mémoire de votre navigateur : il n'est
+    transmis à aucun serveur, n'est écrit ni dans un cookie ni dans un stockage local,
+    et il est effacé quand vous fermez ou rechargez la page. Il n'y a donc pas de
+    transfert à chiffrer — c'est plus protecteur qu'un envoi chiffré vers un serveur
+    qui lirait ensuite le document en clair. Avant d'importer un CCTP, une DPGF, un DQE
+    ou une fiche descriptive de chantier, retirez quand même les informations
+    personnelles qui ne servent pas à la relecture (noms, coordonnées, signatures).
+    <a href="#rgpd">Lire pourquoi le chiffrement seul ne suffit pas (bande RGPD)</a>.</p>
+    </div>
+  </details>
+
   <!-- Comment ça fonctionne -->
-  <section class="encadre" id="fonctionnement" aria-label="Comment ça fonctionne">
-    <h2>comment ça fonctionne</h2>
+  <details class="bande" id="fonctionnement">
+    <summary>comment ça fonctionne</summary>
+    <div class="bande-body">
     <ol>
       <li><strong>Vous importez le document</strong> — CCTP, DPGF, DQE, BPU, fiche ou
       descriptif de chantier, aux formats Word .docx, Excel .xlsx, PDF ou texte.
@@ -240,13 +302,15 @@
       L'export Word reprend le document entier, passages concernés en rouge,
       références comprises, pour travailler dessus.</li>
       <li><strong>Un humain relit, revérifie et tranche.</strong> C'est l'étape qui
-      décide, pas l'outil (voir l'encadré ci-dessous).</li>
+      décide, pas l'outil (voir la bande ci-dessous).</li>
     </ol>
-  </section>
+    </div>
+  </details>
 
   <!-- Résultats, IA et relecture humaine -->
-  <section class="encadre" id="resultats" aria-label="Les résultats et la relecture humaine">
-    <h2>les résultats : une ia, puis un humain qui tranche</h2>
+  <details class="bande" id="resultats">
+    <summary>les résultats : une ia, puis un humain qui tranche</summary>
+    <div class="bande-body">
     <p><strong>C'est une analyse automatisée, assistée par IA.</strong> Elle peut se
     tromper, mal interpréter un contexte ou passer à côté d'un point. Elle ne connaît
     ni votre marché, ni ses pièces contractuelles, ni les arbitrages déjà faits avec
@@ -262,11 +326,13 @@
     version applicable au marché, puis décider — c'est voulu, ou c'est une erreur à
     corriger. La diffusion, la réponse à un appel d'offres et la signature restent
     sous sa responsabilité.</p>
-  </section>
+    </div>
+  </details>
 
   <!-- RGPD et conformité des fichiers importés -->
-  <section class="encadre" id="rgpd" aria-label="RGPD et conformité">
-    <h2>rgpd et conformité des fichiers importés</h2>
+  <details class="bande" id="rgpd">
+    <summary>rgpd et conformité des fichiers importés</summary>
+    <div class="bande-body">
 
     <h3>Le site peut-il recevoir un CCTP, une DPGF, un DQE ou une fiche de chantier
     avec des noms de clients ?</h3>
@@ -353,16 +419,18 @@
 
     <h3>Vos droits</h3>
     <p>Pour toute question sur vos données, utilisez le formulaire de contact
-    ci-dessous. Vous disposez des droits d'accès, de rectification, d'effacement,
+    (bande « contact » ci-dessous). Vous disposez des droits d'accès, de rectification, d'effacement,
     de limitation, d'opposition et de portabilité prévus par le RGPD, et vous pouvez
     saisir la CNIL si vous estimez que vos droits ne sont pas respectés. Le détail
     figure dans la <a href="#confidentialite" data-legal="page-confidentialite">politique
     de confidentialité</a>.</p>
-  </section>
+    </div>
+  </details>
 
   <!-- Contact : formulaire, sans adresse ni e-mail affichés -->
-  <section class="encadre" id="contact" aria-label="Contact">
-    <h2>contact</h2>
+  <details class="bande" id="contact">
+    <summary>contact</summary>
+    <div class="bande-body">
     <p>Une question sur l'outil, une référence qui vous semble fausse ou datée, un
     document écarté à tort ? Écrivez via ce formulaire. N'envoyez pas de document
     confidentiel sans en avoir convenu au préalable.</p>
@@ -396,8 +464,12 @@
       </div>
       <p id="contact-status" role="status" aria-live="polite"></p>
     </form>
+    </div>
+  </details>
 
-    <h3>Questions fréquentes</h3>
+  <details class="bande" id="faq">
+    <summary>questions fréquentes</summary>
+    <div class="bande-body">
     <details>
       <summary>Mon fichier est-il envoyé sur un serveur ?</summary>
       <p>Non. Il est lu et analysé localement, dans votre navigateur, et l'export Word
@@ -411,7 +483,7 @@
       envoi contre l'interception, mais il ne rendrait pas le site conforme au RGPD
       à lui seul : le destinataire lirait le document en clair, et les questions de
       conservation, de partage et de droits resteraient entières. Ne rien envoyer
-      est plus protecteur. Détail dans l'encadré RGPD ci-dessus.</p>
+      est plus protecteur. Détail dans la bande RGPD ci-dessus.</p>
     </details>
     <details>
       <summary>Quels documents sont relus ?</summary>
@@ -437,13 +509,15 @@
       <p>Aucun délai de réponse ou de support n'est annoncé : il s'agit d'un prototype,
       suivi par une seule personne.</p>
     </details>
-  </section>
+    </div>
+  </details>
+  </div>
 </main>
 
 
 <!-- Mentions légales, conditions, confidentialité -->
 <section class="legal hidden" id="page-mentions" aria-label="Mentions légales">
-  <h2>mentions légales</h2>
+  <h2>Mentions légales</h2>
   <h3>Éditeur</h3>
   <p>Relecture technique — maquette en cours de développement. L'identité de
   l'éditeur (nom ou raison sociale, forme juridique, SIRET, adresse) et le nom du
@@ -484,7 +558,7 @@
 </section>
 
 <section class="legal hidden" id="page-conditions" aria-label="Conditions d'utilisation">
-  <h2>conditions d'utilisation</h2>
+  <h2>Conditions d'utilisation</h2>
   <h3>Objet et accès</h3>
   <p>Relecture technique est un prototype d'aide à la relecture de documents
   techniques de VRD et de paysage. L'accès à cette maquette est libre et gratuit,
@@ -535,7 +609,7 @@
 </section>
 
 <section class="legal hidden" id="page-confidentialite" aria-label="Politique de confidentialité">
-  <h2>politique de confidentialité</h2>
+  <h2>Politique de confidentialité</h2>
   <h3>Responsable du traitement</h3>
   <p>L'identité du responsable du traitement sera complétée avant toute mise en
   ligne publique, avec les mentions légales. Sur cette maquette, le contact se fait
@@ -598,12 +672,15 @@
     <span>© 2026 Relecture technique — maquette</span>
     <a href="#fonctionnement">Comment ça fonctionne</a>
     <a href="#rgpd">RGPD et conformité</a>
+    <a href="#paiement">Paiement — à prévoir</a>
     <a href="#contact">Contact</a>
     <a href="#mentions-legales" data-legal="page-mentions">Mentions légales</a>
     <a href="#conditions" data-legal="page-conditions">Conditions d'utilisation</a>
     <a href="#confidentialite" data-legal="page-confidentialite">Politique de confidentialité</a>
   </nav>
-  Prototype : chaque mention est mise en contexte et appuyée par une référence publique
+  <details class="bande" id="references">
+    <summary>Références et méthode</summary>
+    <div class="bande-body"><p>Prototype : chaque mention est mise en contexte et appuyée par une référence publique
   vérifiable, précisée avec sa date — norme AFNOR (par exemple NF DTU 51.4, décembre
   2018), fascicule du CCTG (liste annexée à l'arrêté du 7 octobre 2021), CCAG-Travaux
   2021 (arrêté du 30 mars 2021), arrêté ou règle professionnelle publique du paysage.
@@ -614,7 +691,8 @@
   faute&nbsp;» : elle demande si c'est voulu. Références vérifiées le 16 décembre 2026 ;
   la version applicable reste celle du marché concerné. Un garde-fou écarte avant
   analyse les fichiers qui ne traitent ni de VRD ni de paysage (CV, portfolio, document
-  juridique…). Analyse 100 % locale : le document reste dans la mémoire de votre navigateur, rien n'est envoyé ni stocké, tout est effacé à la fermeture de la page.
+  juridique…). Analyse 100 % locale : le document reste dans la mémoire de votre navigateur, rien n'est envoyé ni stocké, tout est effacé à la fermeture de la page.</p></div>
+  </details>
 </footer>
 
 <script>
@@ -1273,10 +1351,21 @@ $("btn-export").addEventListener("click", function(){
   document.querySelectorAll("[data-legal]").forEach(function(a){
     a.addEventListener("click", function(e){ e.preventDefault(); openLegal(a.dataset.legal); });
   });
-  document.querySelectorAll('a[href="#contact"],a[href="#rgpd"],a[href="#fonctionnement"]')
-    .forEach(function(a){
-      a.addEventListener("click", function(){ openLegal(null); });
+  /* Les liens vers une bande déroulante l'ouvrent avant d'y aller. */
+  function openBande(id){
+    var el = id && $(id);
+    if(el && el.tagName === "DETAILS") el.open = true;
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener("click", function(){
+      var id = a.getAttribute("href").slice(1);
+      if(id && $(id) && $(id).tagName === "DETAILS"){
+        openLegal(null);
+        openBande(id);
+      }
     });
+  });
+  if(location.hash) openBande(location.hash.slice(1));
   document.querySelectorAll("[data-close-legal]").forEach(function(b){
     b.addEventListener("click", function(){
       openLegal(null);
