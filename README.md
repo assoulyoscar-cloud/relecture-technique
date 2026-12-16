@@ -36,3 +36,11 @@ Site de test hébergé sur Vercel, comme MOE Copilot en phase test. L'utilisateu
 ## Sortie annotée
 
 Le résultat est un document corrigé avec annotations, comme un Word en mode révision : chaque alerte est accrochée au passage concerné, avec la correction proposée. L'humain accepte ou refuse chaque annotation, rien n'est modifié sans validation.
+
+## Principe simplifié : une relecture, quel que soit le fichier
+
+Pas un module par type de fichier. Peu importe ce qu'on envoie, CCTP, DPGF, BPU, DQE, compte rendu, note, l'outil lit, analyse par mots-clés et par contexte, comme un LLM, et suit la cohérence de ce qui est écrit.
+
+## Ton des annotations : à vérifier, pas faute
+
+L'outil ne dit jamais « c'est une faute ». Il dit « à vérifier », en précisant ce qui se fait normalement dans les règles de l'art, et en demandant si l'écart est volontaire ou non de la part du client. Exemple : « Normalement, un platelage sur lambourdes est vissé. Ici aucune fixation n'est mentionnée : est-ce voulu ? »
