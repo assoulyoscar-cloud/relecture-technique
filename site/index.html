@@ -17,7 +17,7 @@
   body{
     margin:0;background:#fff;color:#111;
     font-family:"Times New Roman",Times,serif;
-    font-size:16px;line-height:1.55;
+    font-size:15px;line-height:1.6;
     padding:0 20px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   main{max-width:760px;margin:0 auto;padding:56px 0 72px}
@@ -101,6 +101,37 @@
   .legal p{margin:0 0 10px;color:#222}
   .legal a{color:#b42318}
   .legal .close-legal{margin-top:24px}
+
+  /* Encadrés d'information, contact */
+  .notice{border:1px solid #ddd;padding:14px 18px;margin:0 0 40px;color:#222}
+  .notice p{margin:0}
+  .notice a{color:#b42318}
+  .encadre{border:1.5px solid #111;padding:26px 26px 10px;margin:0 0 36px}
+  .encadre h2{font-family:"Playfair Display","Times New Roman",Times,serif;
+    font-size:1.55rem;text-transform:lowercase;margin:0 0 16px}
+  .encadre h3{font-size:1.02rem;margin:22px 0 6px}
+  .encadre p{margin:0 0 12px;color:#222}
+  .encadre ul,.encadre ol{margin:0 0 14px;padding-left:1.4em}
+  .encadre li{margin-bottom:8px}
+  .encadre a{color:#b42318}
+  .pii-warning{border:1px solid #b42318;background:#fdf3f2;padding:14px 18px;margin:0 0 20px}
+  .pii-warning p{margin:0}
+  form.contact{display:grid;gap:16px;margin:0 0 16px}
+  form.contact label{display:grid;gap:6px;font-weight:700}
+  form.contact input[type="text"],form.contact input[type="email"],
+  form.contact select,form.contact textarea{
+    font-family:inherit;font-size:1rem;color:#111;background:#fff;
+    border:1px solid #999;padding:11px 12px;width:100%;border-radius:0}
+  form.contact textarea{min-height:150px;resize:vertical}
+  form.contact label.check{display:flex}
+  form.contact .consent{font-weight:400}
+  .form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  #contact-status{color:#b42318;margin:0;min-height:1.4em}
+  #contact-status.ok{color:#333}
+  details{border-top:1px solid #ddd;padding:14px 0}
+  details summary{cursor:pointer;font-weight:700;min-height:24px}
+  details p{margin:10px 0 0;color:#222}
+  @media (max-width:560px){.encadre{padding:20px 18px 6px}}
 </style>
 </head>
 <body>
@@ -111,6 +142,15 @@
   fascicule du CCTG, CCAG, arrêté — précisée avec sa date. Sans contexte suffisant ou
   sans référence, aucune mention n'est inventée. Tout autre fichier est écarté avant
   l'analyse.</p>
+
+  <div class="notice">
+    <p><strong>Vos fichiers restent sur votre appareil.</strong> Dans cette maquette,
+    le document importé est lu et analysé localement, dans votre navigateur : il n'est
+    envoyé sur aucun serveur et n'est pas conservé. Avant d'importer un CCTP, une DPGF,
+    un DQE ou une fiche descriptive de chantier, retirez les informations personnelles
+    qui ne servent pas à la relecture (noms, coordonnées, signatures).
+    <a href="#rgpd">Lire l'encadré RGPD et conformité</a>.</p>
+  </div>
 
   <!-- Étape 1 -->
   <section id="step-import">
@@ -130,6 +170,7 @@
     <h2><span class="num">2.</span> Lancer la relecture</h2>
     <p class="filename" id="confirm-name"></p>
     <p class="recognized" id="confirm-recognized"></p>
+    <div class="pii-warning hidden" id="pii-warning" role="alert"><p id="pii-warning-text"></p></div>
     <label class="check" for="check-yes">
       <input type="checkbox" id="check-yes">
       <span>Oui, lancer la relecture technique de ce document.</span>
@@ -171,38 +212,217 @@
       <button id="btn-restart" type="button" class="ghost">Importer un autre fichier</button>
     </div>
   </section>
+
+  <!-- Comment ça fonctionne -->
+  <section class="encadre" id="fonctionnement" aria-label="Comment ça fonctionne">
+    <h2>comment ça fonctionne</h2>
+    <ol>
+      <li><strong>Vous importez le document</strong> — CCTP, DPGF, DQE, BPU, fiche ou
+      descriptif de chantier, aux formats Word .docx, Excel .xlsx, PDF ou texte.
+      Un garde-fou vérifie d'abord qu'il s'agit bien d'un document technique de VRD
+      ou de paysage : un CV, un portfolio ou un document juridique est écarté avant
+      toute analyse.</li>
+      <li><strong>Le document est relu automatiquement.</strong> Chaque point relevé
+      est mis en contexte : ce qui est écrit, pour quel ouvrage, quelle strate
+      végétale, quelle quantité. Une mention n'est émise que si ce contexte permet
+      de l'interpréter <em>et</em> si une référence publique vérifiable l'appuie —
+      norme AFNOR, fascicule du CCTG, CCAG, arrêté, règle professionnelle publique —
+      précisée avec sa date. Sans contexte suffisant ou sans référence, rien n'est
+      inventé : ni seuil, ni norme, ni faute supposée.</li>
+      <li><strong>Vous recevez une liste de mentions à vérifier.</strong> Chacune
+      donne le contexte relevé, la référence publique avec sa date et un lien, le
+      passage concerné, et la question : est-ce voulu, ou est-ce une erreur ?
+      L'export Word reprend le document entier, passages concernés en rouge,
+      références comprises, pour travailler dessus.</li>
+      <li><strong>Un humain relit, revérifie et tranche.</strong> C'est l'étape qui
+      décide, pas l'outil (voir l'encadré ci-dessous).</li>
+    </ol>
+  </section>
+
+  <!-- Résultats, IA et relecture humaine -->
+  <section class="encadre" id="resultats" aria-label="Les résultats et la relecture humaine">
+    <h2>les résultats : une ia, puis un humain qui tranche</h2>
+    <p><strong>C'est une analyse automatisée, assistée par IA.</strong> Elle peut se
+    tromper, mal interpréter un contexte ou passer à côté d'un point. Elle ne connaît
+    ni votre marché, ni ses pièces contractuelles, ni les arbitrages déjà faits avec
+    le client : la version applicable d'une norme ou d'un fascicule reste celle du
+    marché concerné.</p>
+    <p><strong>Le récapitulatif n'est pas une décision.</strong> Ce que produit
+    Relecture technique, c'est une liste de questions documentées — contexte,
+    référence publique datée, passage concerné — pas un avis définitif, pas une
+    validation, pas une correction automatique. L'absence de mention ne vaut pas
+    relecture complète ni conformité du document.</p>
+    <p><strong>Un humain compétent doit relire et revérifier chaque point</strong> :
+    contrôler le passage dans le document, ouvrir la référence citée, vérifier sa
+    version applicable au marché, puis décider — c'est voulu, ou c'est une erreur à
+    corriger. La diffusion, la réponse à un appel d'offres et la signature restent
+    sous sa responsabilité.</p>
+  </section>
+
+  <!-- RGPD et conformité des fichiers importés -->
+  <section class="encadre" id="rgpd" aria-label="RGPD et conformité">
+    <h2>rgpd et conformité des fichiers importés</h2>
+
+    <h3>Le site peut-il recevoir un CCTP, une DPGF, un DQE ou une fiche de chantier
+    avec des noms de clients ?</h3>
+    <p>Techniquement oui, à condition d'avoir le droit de traiter ces documents.
+    Un nom d'entreprise n'est pas forcément une donnée personnelle, mais un nom de
+    personne, une adresse e-mail, un numéro de téléphone ou une signature en sont.
+    N'importez jamais de données sensibles (santé, opinions, etc.) ni de document
+    que vous n'êtes pas autorisé à utiliser.</p>
+
+    <h3>Le site doit-il garder vos données pour fonctionner ?</h3>
+    <p>Non. Dans cette maquette, le fichier est lu et analysé localement, dans votre
+    navigateur : rien n'est envoyé sur un serveur, rien n'est conservé par le site,
+    et le document disparaît quand vous fermez ou rechargez la page. L'export Word
+    est lui aussi généré sur votre appareil. C'est le fonctionnement le plus sobre
+    côté RGPD : pas de conservation, pas de transmission.</p>
+
+    <h3>Le site anonymise-t-il les informations pour les rendre intraçables ?</h3>
+    <p>Il n'a pas à le faire dans cette maquette, puisque rien ne quitte votre
+    appareil. Une anonymisation automatique n'est d'ailleurs pas mise en place, et
+    elle ne suffirait pas à elle seule : elle peut rater un nom, et un chantier reste
+    souvent identifiable par son contexte (lieu, ouvrage, montants). Modifier le texte
+    avant analyse risquerait en outre d'altérer les clauses à relire. Si une version
+    ultérieure devait envoyer le document vers un serveur ou un prestataire d'IA,
+    il faudrait, <em>avant</em> son ouverture : anonymiser ou pseudonymiser ce qui
+    peut l'être avant l'envoi, chiffrer les échanges, limiter strictement la durée
+    de conservation, encadrer le sous-traitant par contrat, informer les utilisateurs
+    et tenir le registre des traitements.</p>
+
+    <h3>Faut-il retirer les informations avant d'importer ?</h3>
+    <p>Oui, pour tout ce qui ne sert pas à la relecture technique — c'est le principe
+    de minimisation du RGPD. Avant l'import, retirez ou masquez dans votre copie de
+    travail :</p>
+    <ul>
+      <li>noms et prénoms des personnes (client, contacts, signataires) ;</li>
+      <li>adresses e-mail, numéros de téléphone, signatures ;</li>
+      <li>coordonnées précises et références internes sans rapport avec les clauses
+      techniques.</li>
+    </ul>
+    <p>Gardez en revanche ce qui fait le contexte technique : nature des ouvrages,
+    strates végétales, quantités, unités, prix, références normatives citées.
+    Si le document contient des adresses e-mail ou des numéros de téléphone,
+    l'outil vous le signale avant de lancer la relecture, pour que vous puissiez
+    revérifier votre fichier.</p>
+
+    <h3>Vos droits</h3>
+    <p>Pour toute question sur vos données, utilisez le formulaire de contact
+    ci-dessous. Vous disposez des droits d'accès, de rectification, d'effacement,
+    de limitation, d'opposition et de portabilité prévus par le RGPD, et vous pouvez
+    saisir la CNIL si vous estimez que vos droits ne sont pas respectés. Le détail
+    figure dans la <a href="#confidentialite" data-legal="page-confidentialite">politique
+    de confidentialité</a>.</p>
+  </section>
+
+  <!-- Contact : formulaire, sans adresse ni e-mail affichés -->
+  <section class="encadre" id="contact" aria-label="Contact">
+    <h2>contact</h2>
+    <p>Une question sur l'outil, une référence qui vous semble fausse ou datée, un
+    document écarté à tort ? Écrivez via ce formulaire. N'envoyez pas de document
+    confidentiel sans en avoir convenu au préalable.</p>
+    <form class="contact" id="contact-form" novalidate>
+      <label>Votre nom
+        <input type="text" id="contact-name" name="name" autocomplete="name" required>
+      </label>
+      <label>Votre adresse e-mail (pour la réponse)
+        <input type="email" id="contact-email" name="email" autocomplete="email" required>
+      </label>
+      <label>Objet
+        <select id="contact-subject" name="subject">
+          <option>Question sur l'outil</option>
+          <option>Référence fausse ou datée</option>
+          <option>Document écarté à tort</option>
+          <option>Données personnelles (RGPD)</option>
+          <option>Autre demande</option>
+        </select>
+      </label>
+      <label>Votre message
+        <textarea id="contact-message" name="message" required></textarea>
+      </label>
+      <label class="check consent" for="contact-consent">
+        <input type="checkbox" id="contact-consent" required>
+        <span>J'accepte que mon nom et mon adresse e-mail soient utilisés uniquement
+        pour répondre à ce message.</span>
+      </label>
+      <div class="form-actions">
+        <button type="submit" id="btn-send">Envoyer</button>
+        <button type="button" class="ghost hidden" id="btn-copy-message">Copier mon message</button>
+      </div>
+      <p id="contact-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <h3>Questions fréquentes</h3>
+    <details>
+      <summary>Mon fichier est-il envoyé sur un serveur ?</summary>
+      <p>Non. Il est lu et analysé localement, dans votre navigateur, et l'export Word
+      est généré sur votre appareil. Rien n'est conservé par le site.</p>
+    </details>
+    <details>
+      <summary>Quels documents sont relus ?</summary>
+      <p>Les documents techniques de VRD et de paysage — CCTP, DPGF, DQE, BPU, fiches
+      et descriptifs de chantier — aux formats Word .docx, Excel .xlsx, PDF et texte
+      .txt / .csv. Un CV, un portfolio ou un document juridique est écarté avant
+      l'analyse.</p>
+    </details>
+    <details>
+      <summary>Une mention relevée est-elle forcément une erreur ?</summary>
+      <p>Non. Chaque mention donne le contexte relevé, la référence publique qui
+      l'appuie avec sa date, et pose la question : est-ce voulu, ou est-ce une
+      erreur ? Un humain relit, revérifie et tranche.</p>
+    </details>
+    <details>
+      <summary>Quelle version d'une norme s'applique ?</summary>
+      <p>Celle du marché concerné. Les références citées sont vérifiées à la date
+      indiquée en bas de page, mais ce sont les pièces contractuelles du marché qui
+      fixent les versions applicables.</p>
+    </details>
+    <details>
+      <summary>Dans quel délai répond-on ?</summary>
+      <p>Aucun délai de réponse ou de support n'est annoncé : il s'agit d'un prototype,
+      suivi par une seule personne.</p>
+    </details>
+  </section>
 </main>
 
 
-<!-- Mentions légales, conditions, confidentialité, contact (adaptés de StockPredi) -->
+<!-- Mentions légales, conditions, confidentialité -->
 <section class="legal hidden" id="page-mentions" aria-label="Mentions légales">
   <h2>mentions légales</h2>
   <h3>Éditeur</h3>
-  <p>Oscar Assouly — entreprise en cours de formation, SIRET en cours d'immatriculation.<br>
-  94 rue de l'Ourcq, 75019 Paris.<br>
-  Contact : <a href="mailto:contact@stockpredi.fr">contact@stockpredi.fr</a></p>
+  <p>Relecture technique — maquette en cours de développement. L'identité de
+  l'éditeur (nom ou raison sociale, forme juridique, SIRET, adresse) et le nom du
+  directeur de la publication seront complétés avant toute mise en ligne publique.
+  Aucune adresse postale ni adresse e-mail n'est affichée sur cette maquette :
+  le contact se fait par le <a href="#contact">formulaire de contact</a>.</p>
   <h3>Hébergement</h3>
-  <p>Ce site est hébergé par Vercel (<a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>).</p>
+  <p>L'hébergeur du site (nom, adresse, téléphone) sera indiqué ici avant la mise
+  en ligne publique.</p>
   <h3>Objet du site</h3>
-  <p>Relecture technique est un prototype d'aide à la relecture de documents de VRD et de
-  paysage (CCTP, DPGF, descriptifs de travaux…). Les mentions relevées sont des points
-  à vérifier, appuyés par des références publiques précisées avec leur date : elles ne
-  disent pas « c'est une faute », elles demandent si c'est voulu. Elles ne remplacent ni
-  la relecture par un professionnel, ni la validation humaine avant diffusion ou signature.</p>
+  <p>Relecture technique est un prototype d'aide à la relecture de documents de VRD
+  et de paysage (CCTP, DPGF, DQE, BPU, fiches et descriptifs de chantier). L'analyse
+  est automatisée, assistée par IA. Les mentions relevées sont des points à
+  vérifier, appuyés par des références publiques précisées avec leur date : elles ne
+  disent pas « c'est une faute », elles demandent si c'est voulu. Le récapitulatif
+  produit n'est ni une décision ni une validation : un humain compétent doit relire,
+  revérifier et trancher avant toute diffusion ou signature.</p>
   <h3>Propriété intellectuelle</h3>
-  <p>Le contenu de ce site (textes, présentation, code) est la propriété de son éditeur,
-  sauf mention contraire. Les documents que vous importez restent les vôtres : ils sont
-  lus localement, dans votre navigateur, et ne sont ni transmis ni conservés par le site.</p>
+  <p>Le contenu de ce site (textes, présentation, code) est la propriété de son
+  éditeur, sauf mention contraire. Les documents que vous importez restent les
+  vôtres : ils sont lus localement, dans votre navigateur, et ne sont ni transmis
+  ni conservés par le site.</p>
   <h3>Limitation de responsabilité</h3>
   <p>Malgré le soin apporté aux références citées (normes AFNOR, fascicules du CCTG,
   CCAG, arrêtés, règles professionnelles publiques), l'éditeur ne garantit ni
-  l'exhaustivité des mentions relevées, ni l'applicabilité d'une référence à un marché
-  donné : la version applicable reste celle du marché concerné. L'utilisateur reste
-  responsable de la vérification de chaque mention et des décisions prises sur son document.</p>
+  l'exhaustivité des mentions relevées, ni l'applicabilité d'une référence à un
+  marché donné : la version applicable reste celle du marché concerné. L'utilisateur
+  reste responsable de la vérification de chaque mention et des décisions prises sur
+  son document.</p>
   <h3>Cookies</h3>
   <p>Ce site ne dépose aucun cookie de suivi ou de mesure d'audience. Voir la
-  <a href="#confidentialite" data-legal="page-confidentialite">politique de confidentialité</a>
-  pour les ressources techniques chargées depuis des services tiers.</p>
+  <a href="#confidentialite" data-legal="page-confidentialite">politique de
+  confidentialité</a> pour les ressources techniques chargées depuis des services
+  tiers.</p>
   <h3>Droit applicable</h3>
   <p>Le présent site est soumis au droit français.</p>
   <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
@@ -210,89 +430,112 @@
 
 <section class="legal hidden" id="page-conditions" aria-label="Conditions d'utilisation">
   <h2>conditions d'utilisation</h2>
-  <h3>Usage de l'outil</h3>
-  <p>L'outil relit les documents de VRD et de paysage que vous importez (Word .docx,
-  Excel .xlsx, PDF, texte .txt / .csv). Tout autre fichier — CV, portfolio, document
-  juridique… — est écarté avant l'analyse.</p>
-  <h3>Portée des mentions</h3>
-  <p>Chaque mention est émise uniquement si le contexte relevé dans le document permet
-  de l'interpréter et si une référence publique vérifiable l'appuie, précisée avec sa
-  date. Sans contexte suffisant ou sans référence, aucune mention n'est inventée.
-  L'absence de mention ne vaut donc pas relecture complète ni conformité du document.</p>
-  <h3>Validation humaine</h3>
-  <p>Les mentions sont des questions à vérifier — est-ce voulu, ou est-ce une erreur ? —
-  et non des corrections automatiques. Avant toute diffusion, réponse à un appel
-  d'offres ou signature, chaque point doit être relu et validé par un humain compétent,
-  en contrôlant la référence citée et sa version applicable au marché concerné.</p>
-  <h3>Vos documents</h3>
-  <p>Vous devez disposer des droits nécessaires sur les documents importés. Le fichier
-  est analysé localement, dans votre navigateur : rien n'est envoyé sur un serveur,
-  et l'export Word est lui aussi généré sur votre appareil.</p>
-  <h3>Disponibilité</h3>
-  <p>Il s'agit d'un prototype : l'outil peut évoluer, être interrompu ou contenir des
+  <h3>Objet et accès</h3>
+  <p>Relecture technique est un prototype d'aide à la relecture de documents
+  techniques de VRD et de paysage. L'accès à cette maquette est libre et gratuit,
+  sans compte ni inscription. Elle peut évoluer, être interrompue ou contenir des
   erreurs, sans engagement de disponibilité ni de résultat.</p>
+  <h3>Usage de l'outil</h3>
+  <p>L'outil relit les documents que vous importez (Word .docx, Excel .xlsx, PDF,
+  texte .txt / .csv) : CCTP, DPGF, DQE, BPU, fiches et descriptifs de chantier.
+  Tout autre fichier — CV, portfolio, document juridique… — est écarté avant
+  l'analyse par un garde-fou.</p>
+  <h3>Analyse automatisée et portée des mentions</h3>
+  <p>L'analyse est automatisée, assistée par IA. Chaque mention est émise uniquement
+  si le contexte relevé dans le document permet de l'interpréter et si une référence
+  publique vérifiable l'appuie, précisée avec sa date. Sans contexte suffisant ou
+  sans référence, aucune mention n'est inventée. L'absence de mention ne vaut donc
+  pas relecture complète ni conformité du document, et une mention relevée ne vaut
+  pas erreur avérée.</p>
+  <h3>Validation humaine</h3>
+  <p>Le récapitulatif produit par l'outil est une liste de questions à vérifier —
+  est-ce voulu, ou est-ce une erreur ? — et non une décision. Avant toute diffusion,
+  réponse à un appel d'offres ou signature, chaque point doit être relu et
+  revérifié par un humain compétent, qui contrôle la référence citée et sa version
+  applicable au marché concerné, puis tranche sous sa responsabilité.</p>
+  <h3>Vos documents et vos données</h3>
+  <p>Vous devez disposer des droits nécessaires sur les documents importés. Avant
+  l'import, retirez les données personnelles qui ne servent pas à la relecture
+  (noms, coordonnées, signatures) et n'importez aucune donnée sensible. Le fichier
+  est analysé localement, dans votre navigateur : rien n'est envoyé sur un serveur,
+  rien n'est conservé, et l'export Word est généré sur votre appareil. Voir la
+  <a href="#confidentialite" data-legal="page-confidentialite">politique de
+  confidentialité</a>.</p>
+  <h3>Propriété intellectuelle</h3>
+  <p>Le site, ses textes et son code sont protégés. Vos documents et vos exports
+  restent votre propriété.</p>
+  <h3>Responsabilité</h3>
+  <p>L'éditeur ne saurait être tenu responsable des décisions prises sur la seule
+  base des mentions relevées, ni des conséquences d'une relecture humaine
+  insuffisante. Les références citées sont vérifiées à la date indiquée en bas de
+  page ; la version applicable reste celle du marché concerné.</p>
+  <h3>Modification des conditions</h3>
+  <p>Ces conditions peuvent être modifiées à tout moment ; la version applicable est
+  celle publiée sur le site au moment de l'utilisation.</p>
+  <h3>Droit applicable</h3>
+  <p>Les présentes conditions sont soumises au droit français.</p>
   <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
 </section>
 
 <section class="legal hidden" id="page-confidentialite" aria-label="Politique de confidentialité">
   <h2>politique de confidentialité</h2>
+  <h3>Responsable du traitement</h3>
+  <p>L'identité du responsable du traitement sera complétée avant toute mise en
+  ligne publique, avec les mentions légales. Sur cette maquette, le contact se fait
+  par le <a href="#contact">formulaire de contact</a>, sans adresse e-mail affichée.</p>
   <h3>Vos fichiers restent chez vous</h3>
-  <p>Le document importé est lu et analysé localement, dans votre navigateur. Il n'est
-  envoyé sur aucun serveur, n'est pas conservé par le site et disparaît lorsque vous
-  fermez ou rechargez la page. L'export Word est généré sur votre appareil.</p>
-  <h3>Aucun compte, aucun suivi</h3>
-  <p>Le site ne demande ni compte ni inscription, ne dépose aucun cookie de suivi ou de
-  mesure d'audience et ne collecte aucune donnée personnelle.</p>
+  <p>Le document importé (CCTP, DPGF, DQE, fiche de chantier…) est lu et analysé
+  localement, dans votre navigateur. Il n'est envoyé sur aucun serveur, n'est pas
+  conservé par le site et disparaît lorsque vous fermez ou rechargez la page.
+  L'export Word est généré sur votre appareil. Le site n'a donc pas besoin de
+  conserver vos données pour fonctionner, et aucune anonymisation automatique
+  n'est appliquée : rien ne quitte votre appareil. Par minimisation, retirez
+  néanmoins avant l'import les noms, coordonnées et signatures qui ne servent pas
+  à la relecture, et n'importez aucune donnée sensible.</p>
+  <h3>Formulaire de contact</h3>
+  <p>Sur cette maquette, le formulaire n'est pas encore raccordé à un service
+  d'envoi : aucun message n'est transmis ni conservé. Lorsque l'envoi sera activé,
+  le nom, l'adresse e-mail et le message serviront uniquement à répondre à votre
+  demande, sur la base de votre consentement, et seront conservés le temps du
+  traitement de la demande puis supprimés ; la durée exacte sera indiquée ici avant
+  l'activation.</p>
+  <h3>Aucun compte, aucun suivi, aucun cookie</h3>
+  <p>Le site ne demande ni compte ni inscription, ne dépose aucun cookie de suivi
+  ou de mesure d'audience et ne collecte aucune donnée personnelle à des fins
+  publicitaires ou statistiques.</p>
   <h3>Ressources techniques tierces</h3>
   <p>Pour fonctionner, la page charge la police du titre depuis Google Fonts et les
-  lecteurs de fichiers (Word, Excel, PDF) depuis le réseau cdnjs. Ces services reçoivent
-  les informations techniques habituelles d'une requête web (adresse IP, navigateur),
-  selon leurs propres politiques. Le contenu de vos documents ne leur est jamais transmis.</p>
+  lecteurs de fichiers (Word, Excel, PDF) depuis le réseau cdnjs. Ces services
+  reçoivent les informations techniques habituelles d'une requête web (adresse IP,
+  navigateur), selon leurs propres politiques. Le contenu de vos documents ne leur
+  est jamais transmis.</p>
   <h3>Hébergement</h3>
-  <p>Le site est hébergé par Vercel, qui peut enregistrer des journaux techniques
-  d'accès (adresse IP, page demandée) pour la sécurité et le fonctionnement du service.</p>
-  <h3>Contact</h3>
-  <p>Pour toute question sur ces points :
-  <a href="mailto:contact@stockpredi.fr">contact@stockpredi.fr</a>.</p>
-  <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
-</section>
-
-<section class="legal hidden" id="page-contact" aria-label="Contact">
-  <h2>contact</h2>
-  <p>Une question sur l'outil, une référence qui vous semble fausse ou datée, un document
-  écarté à tort ? Écrivez directement à
-  <a href="mailto:contact@stockpredi.fr?subject=Relecture%20technique">contact@stockpredi.fr</a>.
-  N'envoyez pas de document confidentiel sans en avoir convenu au préalable.</p>
-  <h3>Questions fréquentes</h3>
-  <h3>Mon fichier est-il envoyé sur un serveur ?</h3>
-  <p>Non. Il est lu et analysé localement, dans votre navigateur, et l'export Word est
-  généré sur votre appareil. Rien n'est conservé par le site.</p>
-  <h3>Quels documents sont relus ?</h3>
-  <p>Les documents techniques de VRD et de paysage — CCTP, DPGF, BPU, descriptifs de
-  travaux — aux formats Word .docx, Excel .xlsx, PDF et texte .txt / .csv. Un CV, un
-  portfolio ou un document juridique est écarté avant l'analyse.</p>
-  <h3>Une mention relevée est-elle forcément une erreur ?</h3>
-  <p>Non. Chaque mention donne le contexte relevé, la référence publique qui l'appuie
-  avec sa date, et pose la question : est-ce voulu, ou est-ce une erreur ? La décision
-  et la validation restent humaines.</p>
-  <h3>Quelle version d'une norme s'applique ?</h3>
-  <p>Celle du marché concerné. Les références citées sont vérifiées à la date indiquée
-  en bas de page, mais c'est le marché — et ses pièces contractuelles — qui fixe les
-  versions applicables.</p>
-  <h3>Dans quel délai répond-on ?</h3>
-  <p>Aucun délai de réponse ou de support n'est annoncé : il s'agit d'un prototype,
-  suivi par une seule personne.</p>
+  <p>L'hébergeur, qui sera nommé dans les mentions légales avant la mise en ligne,
+  peut enregistrer des journaux techniques d'accès (adresse IP, page demandée) pour
+  la sécurité et le fonctionnement du service.</p>
+  <h3>Vos droits</h3>
+  <p>Conformément au RGPD et à la loi Informatique et Libertés, vous disposez des
+  droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de
+  portabilité sur vos données personnelles. Pour les exercer, utilisez le
+  <a href="#contact">formulaire de contact</a>. Si vous estimez que vos droits ne
+  sont pas respectés, vous pouvez saisir la CNIL.</p>
+  <h3>Évolution du service</h3>
+  <p>Si une version ultérieure devait traiter les documents sur un serveur ou via un
+  prestataire d'IA, cette politique serait mise à jour avant son ouverture :
+  finalités, base légale, anonymisation ou pseudonymisation avant envoi, durée de
+  conservation, sous-traitants et transferts éventuels y seraient décrits.</p>
   <p class="close-legal"><button type="button" class="ghost" data-close-legal>Retour à la relecture</button></p>
 </section>
 
 <footer>
   <nav class="legal-nav" aria-label="Informations légales et contact">
-    <span>© 2026 Oscar Assouly</span>
-    <a href="mailto:contact@stockpredi.fr">contact@stockpredi.fr</a>
+    <span>© 2026 Relecture technique — maquette</span>
+    <a href="#fonctionnement">Comment ça fonctionne</a>
+    <a href="#rgpd">RGPD et conformité</a>
+    <a href="#contact">Contact</a>
     <a href="#mentions-legales" data-legal="page-mentions">Mentions légales</a>
     <a href="#conditions" data-legal="page-conditions">Conditions d'utilisation</a>
     <a href="#confidentialite" data-legal="page-confidentialite">Politique de confidentialité</a>
-    <a href="#contact" data-legal="page-contact">Contact</a>
   </nav>
   Prototype : chaque mention est mise en contexte et appuyée par une référence publique
   vérifiable, précisée avec sa date — norme AFNOR (par exemple NF DTU 51.4, décembre
@@ -670,7 +913,9 @@ function renderResult(){
     ? "Chaque mention donne le contexte relevé dans le document, la référence publique " +
       "qui l'appuie (avec sa date) et la question à vérifier : est-ce voulu, ou est-ce " +
       "une erreur ? Cliquez une mention pour voir le passage concerné. L'export Word " +
-      "contient le document entier, passages en rouge, références comprises."
+      "contient le document entier, passages en rouge, références comprises. " +
+      "Ce récapitulatif n'est pas une décision : un humain compétent doit relire, " +
+      "revérifier et trancher."
     : "Aucune mention appuyée à la fois par un contexte suffisant et par une référence " +
       "publique vérifiable n'a été relevée sur ce document. Plutôt que d'inventer un " +
       "seuil ou une norme, l'outil ne signale rien. Cela ne vaut pas relecture complète.";
@@ -769,6 +1014,22 @@ function ready(text, name){
     return;
   }
   docText = text; docName = name;
+  /* Signalement RGPD : coordonnées détectées localement, rien n'est transmis. */
+  var emails = (text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).length;
+  var phones = (text.match(/(?:\+33|0033|0)\s*[1-9](?:[\s.-]*\d{2}){4}/g) || []).length;
+  if(emails + phones > 0){
+    $("pii-warning-text").innerHTML = "<strong>Données personnelles détectées :</strong> " +
+      (emails ? emails + " adresse(s) e-mail" : "") +
+      (emails && phones ? " et " : "") +
+      (phones ? phones + " numéro(s) de téléphone" : "") +
+      " dans ce document. Le fichier reste sur votre appareil et rien n'est transmis, " +
+      "mais par minimisation, vérifiez si ces coordonnées — et les noms ou signatures " +
+      "éventuels — sont nécessaires à la relecture. Sinon, retirez-les de votre copie " +
+      "de travail et réimportez le fichier.";
+    $("pii-warning").classList.remove("hidden");
+  } else {
+    $("pii-warning").classList.add("hidden");
+  }
   $("confirm-name").textContent = name;
   $("confirm-recognized").innerHTML =
     "<strong>Document reconnu : VRD / paysage</strong> (termes relevés : " +
@@ -874,7 +1135,10 @@ $("btn-export").addEventListener("click", function(){
     "<h1>Relecture technique</h1>" +
     "<p><i>Document : "+esc(docName)+" — relu le "+
       esc(new Date().toLocaleDateString("fr-FR"))+
-      ". Les passages en rouge sont à vérifier : est-ce voulu, ou est-ce une erreur ?</i></p>" +
+      ". Les passages en rouge sont à vérifier : est-ce voulu, ou est-ce une erreur ? " +
+      "Analyse automatisée assistée par IA : ce récapitulatif n'est pas une décision. " +
+      "Un humain compétent doit relire, revérifier chaque référence et trancher avant " +
+      "toute diffusion ou signature.</i></p>" +
     body + list + "</body></html>";
   var blob = new Blob(["\ufeff"+html], {type:"application/msword"});
   var a = document.createElement("a");
@@ -886,7 +1150,7 @@ $("btn-export").addEventListener("click", function(){
 
 /* ---------- Pages légales et contact : une à la fois, retour à l'outil ---------- */
 (function(){
-  var pages = ["page-mentions","page-conditions","page-confidentialite","page-contact"];
+  var pages = ["page-mentions","page-conditions","page-confidentialite"];
   function openLegal(id){
     pages.forEach(function(p){ $(p).classList.toggle("hidden", p !== id); });
     if(id) $(id).scrollIntoView({behavior:"smooth", block:"start"});
@@ -894,11 +1158,68 @@ $("btn-export").addEventListener("click", function(){
   document.querySelectorAll("[data-legal]").forEach(function(a){
     a.addEventListener("click", function(e){ e.preventDefault(); openLegal(a.dataset.legal); });
   });
+  document.querySelectorAll('a[href="#contact"],a[href="#rgpd"],a[href="#fonctionnement"]')
+    .forEach(function(a){
+      a.addEventListener("click", function(){ openLegal(null); });
+    });
   document.querySelectorAll("[data-close-legal]").forEach(function(b){
     b.addEventListener("click", function(){
       openLegal(null);
       window.scrollTo({top:0, behavior:"smooth"});
     });
+  });
+})();
+
+/* ---------- Formulaire de contact ----------
+   Maquette : l'envoi n'est pas encore raccordé à un service de réception.
+   On ne simule pas un envoi réussi : le message est préparé localement et
+   peut être copié. Aucune adresse e-mail n'est affichée sur la page. */
+(function(){
+  var composed = "";
+  function setContactStatus(msg, ok){
+    var s = $("contact-status");
+    s.textContent = msg || "";
+    s.className = ok ? "ok" : "";
+  }
+  $("contact-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("contact-name").value.trim();
+    var email = $("contact-email").value.trim();
+    var subject = $("contact-subject").value;
+    var message = $("contact-message").value.trim();
+    if(!name || !message){
+      setContactStatus("Merci d'indiquer votre nom et votre message.");
+      return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      setContactStatus("Merci d'indiquer une adresse e-mail valide pour la réponse.");
+      return;
+    }
+    if(!$("contact-consent").checked){
+      setContactStatus("Merci de cocher la case d'acceptation pour pouvoir envoyer.");
+      return;
+    }
+    composed = "Objet : " + subject + "\nNom : " + name + "\nE-mail : " + email +
+      "\n\n" + message;
+    $("btn-copy-message").classList.remove("hidden");
+    setContactStatus("Votre message est prêt. Sur cette maquette, l'envoi n'est pas " +
+      "encore raccordé : il n'a été ni transmis ni conservé. Vous pouvez le copier " +
+      "avec le bouton ci-dessus ; dès le raccordement, ce même bouton Envoyer le " +
+      "transmettra directement, sans adresse affichée.", true);
+  });
+  $("btn-copy-message").addEventListener("click", function(){
+    if(!composed) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(composed).then(function(){
+        setContactStatus("Message copié.", true);
+      }).catch(function(){
+        setContactStatus("Copie impossible automatiquement : sélectionnez votre " +
+          "message dans le formulaire et copiez-le manuellement.");
+      });
+    } else {
+      setContactStatus("Copie impossible automatiquement : sélectionnez votre " +
+        "message dans le formulaire et copiez-le manuellement.");
+    }
   });
 })();
 </script>
