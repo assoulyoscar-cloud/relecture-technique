@@ -1,0 +1,27 @@
+# Relecture technique assistée — paysage et VRD
+
+Contrôle technique de documents de maîtrise d'œuvre (CCTP, DPGF, BPU, DQE, comptes rendus) avant envoi, avec la même couverture que MOE Copilot : les normes restent les normes, seules les nouveautés sont récupérées par veille.
+
+## Ce que l'outil vérifie
+
+- **Normes** : références NF, EN, ISO, DTU, fascicules, CCAG confrontées à une base de normes ; norme remplacée, absente de la base ou périmée signalée. Veille des nouvelles normes et mises à jour, proposées à validation humaine avant intégration à la base.
+- **Cohérence CCTP / DPGF** : même numérotation, poste CCTP sans ligne, ligne sans article, doublons.
+- **Postes manquants** : le CCTP standard sert de référence de ce qui doit s'y trouver. Exemple : plantation d'arbres sans terre végétale, sans fosse, sans tuteurage = oubli signalé.
+- **Quantités et prix** : unités incohérentes (m, m², m³, u), quantités ou prix manquants, dépassement d'enveloppe supérieur à +20 %.
+- **Forme** : noms propres, dates, échéances, renvois d'annexes inexistants, restes de copier-coller d'un autre projet.
+
+## Sortie
+
+Alertes classées par gravité, chacune pointant le poste ou le passage concerné. « Revérifier » relance le contrôle après correction. L'humain tranche : vraie erreur ou fausse alerte, le taux est mesuré.
+
+## Profils
+
+Paysage et VRD, phases AVP, PRO, VISA, DET, AOR. Moteur commun, listes de contrôle par profil et par type de document.
+
+## Tests
+
+Exemple fictif avec erreurs volontaires dans `exemples/` : plantation sans terre, norme remplacée, unité incohérente, ligne sans article. Chaque règle correspond à au moins un test automatisé.
+
+## Sécurité
+
+Aucune donnée client dans le dépôt public, exemples anonymisés, aucune clé dans le code, documents relus jamais modifiés sans validation.
