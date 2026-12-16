@@ -25,3 +25,14 @@ Exemple fictif avec erreurs volontaires dans `exemples/` : plantation sans terre
 ## Sécurité
 
 Aucune donnée client dans le dépôt public, exemples anonymisés, aucune clé dans le code, documents relus jamais modifiés sans validation.
+
+## Forme de l'outil
+
+Site de test hébergé sur Vercel, comme MOE Copilot en phase test. L'utilisateur importe un fichier Word, Excel ou PDF ; l'outil le lit et le décode (articles du CCTP, lignes de DPGF/BPU/DQE, tableaux), puis vérifie :
+
+- les normes citées : présentes ou manquantes, toujours à jour ou remplacées ;
+- la cohérence technique des prescriptions : par exemple un platelage décrit avec lambourdes mais sans vis ni fixation doit déclencher une alerte, de même qu'une plantation sans terre.
+
+## Sortie annotée
+
+Le résultat est un document corrigé avec annotations, comme un Word en mode révision : chaque alerte est accrochée au passage concerné, avec la correction proposée. L'humain accepte ou refuse chaque annotation, rien n'est modifié sans validation.
