@@ -44,3 +44,13 @@ Pas un module par type de fichier. Peu importe ce qu'on envoie, CCTP, DPGF, BPU,
 ## Ton des annotations : à vérifier, pas faute
 
 L'outil ne dit jamais « c'est une faute ». Il dit « à vérifier », en précisant ce qui se fait normalement dans les règles de l'art, et en demandant si l'écart est volontaire ou non de la part du client. Exemple : « Normalement, un platelage sur lambourdes est vissé. Ici aucune fixation n'est mentionnée : est-ce voulu ? »
+
+## Veille des normes, tous les cinq mois
+
+Les normes ne changent pas souvent : une vérification tous les cinq mois suffit. Sources officielles : AFNOR, Légifrance, fascicules et sites officiels équivalents.
+
+Règles d'import :
+- Nouvelle norme repérée en ligne sur une source officielle : vérification, puis import dans la base de relecture technique.
+- En cas de doute sur la réalité, la date d'application ou le périmètre de la norme : alerte à l'humain, aucun import tant que le doute n'est pas levé. On n'importe jamais en cas de doute.
+
+Exemple : norme garde-corps sur la hauteur et la distance de chute mise en place en 2025 ; des dossiers déposés en 2024, conformes à l'époque, ne le sont plus en 2026. La veille doit faire remonter ce type de changement pour que les documents relus soient jugés avec la norme en vigueur à la date de relecture, en signalant l'écart comme « à vérifier ».
